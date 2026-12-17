@@ -7,6 +7,8 @@
 import time
 import uuid
 from collections.abc import Iterator
+from pathlib import Path
+from urllib.parse import quote
 from typing import Any
 
 import streamlit as st
@@ -76,7 +78,63 @@ STYLE = """<style>
 }
 .stDialog:has(.st-key-detail_view) [role="dialog"] > button:hover { background: rgba(0, 0, 0, .8) !important; }
 .st-key-detail_view img { border-radius: 0 !important; display: block; }
+
+/* 사이드바 맨 아래 작은 빨간 1:1 문의 버튼 */
+.st-key-inquiry button {
+  background: #DC2626 !important; border: 1px solid #DC2626 !important; color: #fff !important;
+  border-radius: 999px !important; padding: .2rem .8rem !important; min-height: 0 !important;
+}
+.st-key-inquiry button p { font-size: .8rem !important; }
+.st-key-inquiry button:hover { background: #B91C1C !important; border-color: #B91C1C !important; }
+
+/* ---------- 캐릭터 Hyuny ---------- */
+/* 첫 화면: 입력창 왼쪽에서 둥실둥실, 마우스를 올리면 통 튀어 오른다 */
+@keyframes hyuny-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes hyuny-hop {
+  0% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(2px) scale(1.12, .88); }
+  50% { transform: translateY(-16px) scale(.94, 1.08); }
+  75% { transform: translateY(0) scale(1.06, .94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes hyuny-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes hyuny-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.st-key-mascot { position: relative; }
+.st-key-mascot img {
+  animation: hyuny-bob 3s ease-in-out infinite; transform-origin: 50% 100%;
+  filter: drop-shadow(0 6px 14px rgba(124, 58, 237, .35)); cursor: pointer;
+}
+.st-key-mascot:hover img { animation: hyuny-hop .6s ease-out; }
+/* 머리 위 반짝이 ✦ 두 개 (천천히 깜빡임) */
+.st-key-mascot::before, .st-key-mascot::after {
+  content: "✦"; position: absolute; color: #C4B5FD; pointer-events: none; z-index: 1;
+  animation: hyuny-twinkle 2.4s ease-in-out infinite;
+}
+.st-key-mascot::before { top: -4px; right: -2px; font-size: .9rem; }
+.st-key-mascot::after { top: 14px; left: -6px; font-size: .6rem; animation-delay: 1.2s; }
+/* 말풍선 */
+.st-key-mascot_bubble {
+  background: #1C1630; border: 1px solid #2E2645; border-radius: 14px 14px 14px 4px;
+  padding: .35rem .8rem; animation: hyuny-fade .5s ease-out backwards .3s;
+}
+.st-key-mascot_bubble p { color: #ECE8F7; font-size: .85rem; margin: 0; white-space: nowrap; }
+/* 고민 중: 좌우로 흔들흔들 */
+.st-key-thinking_ghost img { animation: hyuny-sway 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: reduce) {
+  .st-key-mascot img, .st-key-mascot:hover img, .st-key-mascot::before, .st-key-mascot::after,
+  .st-key-mascot_bubble, .st-key-thinking_ghost img { animation: none; }
+}
 </style>"""
+
+# 캐릭터 이미지 (배경을 지운 PNG). 대화 프로필: 평소엔 손 흔들기, 근거 작품을 찾으면 기쁜 얼굴
+ASSETS = Path(__file__).parent / "assets"
+GHOST_WAVE = str(ASSETS / "hyuny_wave.png")
+GHOST_HAPPY = str(ASSETS / "hyuny_happy.png")
+GHOST_THINK = str(ASSETS / "hyuny_think.png")
+
+# 포트폴리오 사이트 버튼 잠금 (사이트 정리 중이라 눌러도 이동하지 않게). 열려면 False로
+SITE_LOCKED = True
+SITE_LABEL = "포트폴리오 사이트"
 
 st.set_page_config(page_title="Ask Hyuny", page_icon=":material/forum:")
 
@@ -132,11 +190,15 @@ def think(prompt: str, result: dict[str, Any], project_count: int) -> float:
         ]
         label = "Hyuny가 생각하는 중…"
     start = time.perf_counter()
-    with slot.container(), st.status(label, expanded=True) as status:
-        for step in steps:
-            st.write(step)
-            time.sleep(0.6)
-        status.update(label="생각 완료", state="complete", expanded=False)
+    with slot.container(horizontal=True, vertical_alignment="top", gap="small"):
+        # 고민하는 Hyuny가 흔들흔들하며 생각 과정 상자 옆에 있는다
+        with st.container(key="thinking_ghost", width="content"):
+            st.image(GHOST_THINK, width=44, alt="고민하는 Hyuny")
+        with st.status(label, expanded=True) as status:
+            for step in steps:
+                st.write(step)
+                time.sleep(0.6)
+            status.update(label="생각 완료", state="complete", expanded=False)
     slot.empty()  # 생각 과정 상자는 지우고, 걸린 시간만 아래 캡션으로 남긴다
     return round(time.perf_counter() - start, 1)
 
@@ -195,7 +257,29 @@ def show_more(more: dict[str, Any] | None) -> None:
     if links:
         with st.container(horizontal=True, gap="small", wrap=True):
             for link in links:
-                st.link_button(link["label"], link["url"], icon=link.get("icon"))
+                locked = SITE_LOCKED and link["label"] == SITE_LABEL
+                st.link_button(
+                    link["label"], link["url"], icon=link.get("icon"),
+                    disabled=locked, help="사이트 준비 중이에요" if locked else None,
+                )
+
+
+def ghost_avatar(msg: dict[str, Any]) -> str | None:
+    """대화 프로필 사진: Hyuny 답변은 캐릭터 (근거 작품을 찾았으면 기쁜 얼굴), 사용자는 기본."""
+    if msg["role"] != "assistant":
+        return None
+    return GHOST_HAPPY if msg.get("sources") else GHOST_WAVE
+
+
+@st.dialog("1:1 문의하기")
+def inquiry_dialog(email: str) -> None:
+    """이메일 문의 팝업: 제목·내용을 적으면 메일 앱이 그 내용으로 열린다. (외부 API 없이 mailto 링크만 쓴다)"""
+    st.caption(f"{profile['name']}에게 이메일로 직접 문의할 수 있어요.")
+    st.text_input("받는 사람", email, disabled=True)
+    subject = st.text_input("제목", placeholder="예: 프로젝트 협업 문의")
+    body = st.text_area("내용", placeholder="문의하실 내용을 적어 주세요.", height=140)
+    url = f"mailto:{email}?subject={quote(subject or 'Ask Hyuny 문의')}&body={quote(body)}"
+    st.link_button("메일 앱에서 보내기", url, icon=":material/send:", type="primary", width="stretch")
 
 
 def tool_icon(name: str, info: dict[str, Any]) -> str:
@@ -318,11 +402,20 @@ with st.sidebar:
     st.markdown(f"**{profile['name']}**")
     st.caption(profile["headline"])
     st.link_button(
-        "포트폴리오 사이트", profile["site"], icon=":material/open_in_new:", width="stretch"
+        SITE_LABEL, profile["site"], icon=":material/open_in_new:", width="stretch",
+        disabled=SITE_LOCKED, help="사이트 준비 중이에요" if SITE_LOCKED else None,
     )
     with st.container(horizontal=True, gap="xsmall"):
         for link in profile.get("links", []):
             st.link_button(link["label"], link["url"], icon=link.get("icon"), type="tertiary")
+
+    # 맨 아래 작은 빨간 '1:1 문의하기' 버튼 → 이메일 문의 팝업
+    email = next((l["url"].removeprefix("mailto:") for l in profile.get("links", []) if l["url"].startswith("mailto:")), "")
+    if email:
+        st.space("small")
+        with st.container(key="inquiry", width="content"):
+            if st.button("1:1 문의하기", key="inquiry_btn", icon=":material/support_agent:", type="secondary"):
+                inquiry_dialog(email)
 
 if not projects:
     st.warning(
@@ -352,9 +445,16 @@ if not messages:
                     with st.container(key="hero_note", width="content"):
                         st.markdown(f":material/schedule: {note}", text_alignment="center")
         st.space("medium")
-        prompt = st.chat_input(
-            f"{profile['name']}에 대해 물어보세요", key="landing_input", submit_mode="disable"
-        )
+        # Hyuny 캐릭터(말풍선 + 둥실둥실) | 입력창
+        with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
+            with st.container(width="content", gap="xsmall"):
+                with st.container(key="mascot_bubble", width="content"):
+                    st.markdown("궁금한 점을 물어보세요! ✦")
+                with st.container(key="mascot", width="content"):
+                    st.image(GHOST_WAVE, width=72, alt="손을 흔드는 Hyuny")
+            prompt = st.chat_input(
+                f"{profile['name']}에 대해 물어보세요", key="landing_input", submit_mode="disable"
+            )
         # 칩이 많아도 잘리지 않게 폭을 꽉 채우고 줄바꿈한다 (가운데 정렬은 CSS)
         with st.container(key="chips"):
             picked = suggestion_pills(list(SUGGESTIONS), "suggest_start", width="stretch")
@@ -365,7 +465,7 @@ if not messages:
 else:
     # ---------- 대화 화면: 지난 대화 + 아래쪽 입력창, 그 위에 아직 안 물어본 추천 질문 ----------
     for msg in messages:
-        with st.chat_message(msg["role"]):
+        with st.chat_message(msg["role"], avatar=ghost_avatar(msg)):
             if msg["role"] == "assistant":
                 show_thought(msg.get("thought"))
             st.markdown(msg["content"])
@@ -398,7 +498,7 @@ if prompt:
 
     result = mock_ai.ask(prompt, portfolio, context)  # AI 응답은 mock_ai.ask()만 호출한다
     msg_id = uuid.uuid4().hex
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar=GHOST_HAPPY if result["sources"] else GHOST_WAVE):
         thought = think(prompt, result, len(projects))  # 답하기 전 '생각 중' 표시
         show_thought(thought)
         st.write_stream(typing_effect(result["answer"]))

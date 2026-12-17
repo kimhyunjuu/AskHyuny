@@ -99,11 +99,11 @@ STYLE = """<style>
 }
 @keyframes hyuny-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
 @keyframes hyuny-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-/* 캐릭터 칸(140px)만큼 줄을 왼쪽으로 당겨서, 입력창·칩은 화면 가운데에 그대로 둔다 */
-.st-key-ask_row { margin-left: -140px; width: calc(100% + 140px) !important; }
+/* 입력창 묶음 바깥 왼쪽에 띄운다 (자리를 차지하지 않아서 입력창 폭이 줄지 않는다) */
+.st-key-ask_col { position: relative; overflow: visible; }
 .st-key-mascot {
-  position: relative; width: 140px !important; flex: 0 0 140px; padding-top: 24px;
-  align-items: center;
+  position: absolute !important; left: -158px; top: -6px; width: 140px !important;
+  padding-top: 24px; align-items: center; z-index: 1;
 }
 /* 캐릭터 뒤 은은한 보라 빛 */
 .st-key-mascot::before {
@@ -122,23 +122,20 @@ STYLE = """<style>
   color: #E9DFFF; font-size: 1.1rem; pointer-events: none; z-index: 1;
   animation: hyuny-twinkle 2.4s ease-in-out infinite;
 }
-/* 말풍선: 입력창 왼쪽 선에 맞춰 위에 */
-.st-key-mascot_bubble {
-  background: #2A2245; border: 1px solid #6D4FC2; border-radius: 12px;
-  padding: .45rem .9rem; margin-top: 14px; animation: hyuny-fade .5s ease-out backwards .3s;
+/* 말풍선: 입력창 왼쪽 선에 맞춰 바로 위에 */
+.hyuny-bubble {
+  display: inline-block; background: #2A2245; border: 1px solid #6D4FC2; border-radius: 12px;
+  padding: .5rem 1rem; color: #ECE8F7; font-size: .95rem; line-height: 1.4; white-space: nowrap;
+  margin-top: 18px; animation: hyuny-fade .5s ease-out backwards .3s;
 }
-.st-key-mascot_bubble p { color: #ECE8F7; font-size: .95rem; margin: 0; white-space: nowrap; }
-/* 좁은 화면에서는 당기지 않고 캐릭터를 작게 */
-@media (max-width: 1100px) {
-  .st-key-ask_row { margin-left: 0; width: 100% !important; }
-  .st-key-mascot { width: 90px !important; flex-basis: 90px; }
-  .st-key-mascot img { width: 80px !important; }
-}
+.hyuny-bubble span { color: #A78BFA; }
+/* 왼쪽 여백이 부족한 좁은 화면에서는 캐릭터를 숨긴다 (입력창을 가리지 않게) */
+@media (max-width: 1280px) { .st-key-mascot { display: none !important; } }
 /* 고민 중: 좌우로 흔들흔들 */
 .st-key-thinking_ghost img { animation: hyuny-sway 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
 @media (prefers-reduced-motion: reduce) {
   .st-key-mascot img, .st-key-mascot:hover img, .st-key-mascot::before, .st-key-mascot::after,
-  .st-key-mascot_bubble, .st-key-thinking_ghost img { animation: none; }
+  .hyuny-bubble, .st-key-thinking_ghost img { animation: none; }
 }
 </style>"""
 
@@ -461,20 +458,18 @@ if not messages:
                     with st.container(key="hero_note", width="content"):
                         st.markdown(f":material/schedule: {note}", text_alignment="center")
         st.space("medium")
-        # Hyuny 캐릭터 | (말풍선, 입력창, 추천 칩). 캐릭터는 입력창 바깥 왼쪽에 걸쳐 있고
-        # (CSS로 줄을 왼쪽으로 당김) 입력창·칩은 가운데 그대로 둔다.
-        with st.container(key="ask_row", horizontal=True, vertical_alignment="top", gap=None):
+        # 말풍선 / 입력창 / 추천 칩을 위아래로 쌓고, Hyuny는 그 묶음 바깥 왼쪽에 띄운다
+        # (CSS position:absolute라서 입력창·칩의 폭은 그대로다)
+        with st.container(key="ask_col", gap="small"):
             with st.container(key="mascot", width="content"):
                 st.image(GHOST_WAVE, width=120, alt="손을 흔드는 Hyuny")
-            with st.container(gap="small"):
-                with st.container(key="mascot_bubble", width="content"):
-                    st.markdown("궁금한 점을 물어보세요! ✦")
-                prompt = st.chat_input(
-                    f"{profile['name']}에 대해 물어보세요", key="landing_input", submit_mode="disable"
-                )
-                # 칩이 많아도 잘리지 않게 폭을 꽉 채우고 줄바꿈한다
-                with st.container(key="chips"):
-                    picked = suggestion_pills(list(SUGGESTIONS), "suggest_start", width="stretch")
+            st.html('<div class="hyuny-bubble">궁금한 점을 물어보세요! <span>✦</span></div>')
+            prompt = st.chat_input(
+                f"{profile['name']}에 대해 물어보세요", key="landing_input", submit_mode="disable"
+            )
+            # 칩이 많아도 잘리지 않게 폭을 꽉 채우고 줄바꿈한다
+            with st.container(key="chips"):
+                picked = suggestion_pills(list(SUGGESTIONS), "suggest_start", width="stretch")
     if picked and not prompt:
         prompt = SUGGESTIONS[picked]
     if prompt:

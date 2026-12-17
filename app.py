@@ -754,8 +754,7 @@ def show_sources(ids: list[str], projects: dict[str, dict[str, Any]], msg_id: st
             if col.button(
                 p["title"],
                 icon=":material/play_circle:" if has_video else ":material/zoom_in:",
-                type="tertiary",
-                help=t("detail_video") if has_video else t("detail_image"),
+                type="tertiary",  # 마우스를 올려도 설명 풍선은 띄우지 않는다 (사용자 요청)
                 key=f"detail_{msg_id}_{p['id']}",
             ):
                 show_detail(p)

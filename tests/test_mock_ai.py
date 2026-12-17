@@ -253,14 +253,19 @@ def test_small_talk():
 
 
 def test_every_intent_answer_fills_in():
-    """intents.toml의 모든 답변 후보가 빈 자리 없이 채워진다."""
-    facts = mock_ai._facts(SAMPLE, backend.filled_projects(SAMPLE))
-    data = backend.load_intents()
-    for intent in data["intents"]:
-        for text in intent.get("answers", []):  # handler 유형은 문장 대신 계산으로 답한다
-            assert "{" not in text.format_map(facts), intent["id"]
-    for text in data["fallback"]["answers"]:
-        assert "{" not in text.format_map({**facts, "question": "질문"}), "fallback"
+    """intents.toml의 모든 답변 후보가 (모든 언어에서) 빈 자리 없이 채워진다."""
+    for lang in backend.LANGS:
+        token = mock_ai._LANG.set(lang)
+        try:
+            facts = mock_ai._facts(SAMPLE, backend.localized_projects(SAMPLE, lang))
+        finally:
+            mock_ai._LANG.reset(token)
+        data = backend.load_intents(lang=lang)
+        for intent in data["intents"]:
+            for text in intent.get("answers", []):  # handler 유형은 문장 대신 계산으로 답한다
+                assert "{" not in text.format_map(facts), (lang, intent["id"])
+        for text in data["fallback"]["answers"]:
+            assert "{" not in text.format_map({**facts, "question": "질문"}), (lang, "fallback")
 
 
 def test_real_portfolio_matches_by_category_and_tool():

@@ -1,0 +1,631 @@
+# English. Same keys as ko.toml (ui, msg) plus translations of portfolio.toml / tools.toml / intents.toml.
+# Facts come only from the Korean source data. Do not add anything that is not there.
+# Placeholders like {name} are filled in by the code. Do not rename keys.
+
+[ui]
+lang_label = "Language"
+new_chat = "New chat"
+today = "Today"
+no_chats = "No chats yet."
+question_count = "{n} questions"
+site_button = "Portfolio site"
+site_locked = "Not available right now"
+inquiry = "Contact Hyun"
+inquiry_caption = "Send {name} a message directly by email."
+inquiry_to = "To"
+inquiry_subject = "Subject"
+inquiry_subject_ph = "e.g. Project collaboration"
+inquiry_body = "Message"
+inquiry_body_ph = "Write your message here."
+inquiry_default_subject = "Question from Ask Hyuny"
+inquiry_send = "Open in mail app"
+empty_title = "The portfolio data is empty"
+empty_body = "Fill in the projects in data/portfolio.toml so Hyuny can answer properly."
+hero_desc = "I'm **Hyuny**, {name}'s portfolio assistant.  \nAsk about projects, roles, or tools, and I'll answer with the actual work."
+bubble = "Ask me anything!"
+placeholder = "Ask about {name}"
+mascot_alt = "Hyuny waving"
+searching = "Hyuny is looking for the answer…"
+thinking = "Hyuny is thinking…"
+pondering = "Hyuny is pondering…"
+step_understand = "Understanding the question…"
+step_scan = "Looking through {n} portfolio projects…"
+step_found = "Found {n} related projects"
+step_compose = "Putting together an answer from the portfolio only…"
+step_related = "Found {n} related projects"
+step_arrange = "Putting the answer together…"
+think_done = "Done thinking"
+thought = "Thought for {s}s"
+sources = "{n} source projects"
+detail_video = "Watch the video and see the details"
+detail_image = "See the detail image"
+detail_alt = "{title} detail image"
+tool_alt = "{name} icon"
+tool_projects = "{n} projects · {titles}"
+tool_more = " and more"
+chat_about = "About {title}"
+suggest_label = "Suggested questions"
+
+[ui.chips]
+c3d = { label = "3D work", q = "Do you have 3D work?" }
+service = { label = "Service design", q = "Show me your service design work." }
+ai = { label = "AI work", q = "Show me your AI work." }
+video = { label = "Video work", q = "Show me your video work." }
+launch = { label = "Launched products", q = "Are there any projects that actually launched?" }
+leader = { label = "Team leadership", q = "Any experience as a team leader?" }
+branding = { label = "Branding", q = "Have you done any branding projects?" }
+tools = { label = "Tools", q = "Which tools do you mainly use?" }
+contact = { label = "Contact", q = "How can I get in touch?" }
+
+[msg]
+site_label = "Portfolio site"
+no_role = "Role not listed"
+no_info = "That isn't in the portfolio. Please ask {name} directly: {contact}"
+contact = "You can reach {name} here: {contact}"
+no_data = "The portfolio data isn't ready yet. Please check back soon!"
+launch_intro = "These projects actually launched."
+leader_intro = "{name} led the team on these projects."
+found = "Here are the related projects."
+ai_more = "Want to see more AI work? Come visit {name}'s Instagram!"
+ai_more_button = "Go to Instagram"
+tools = "{name} uses {count} tools. The most used are {top}. Here they are, most used first."
+tools_short = "{name} uses {count} tools. The most used are {top}."
+followup_many = "Here are the {count} projects you just saw, one by one. Ask about any of them by name for more!"
+think_followup = ["Looking back at our conversation…", "Going over the projects you just saw…"]
+overview = "Here are some of {name}'s key projects."
+vague_context = "I took this as a question about the projects above. I couldn't pin it down exactly, so here they are again. Tell me what you'd like to know (role, tools, process, etc.) and I'll go into more detail."
+think_vague = ["Looking back at our conversation…", "Checking if this follows from the projects we just discussed…"]
+fallback_default = "I couldn't find that in the portfolio."
+update_note_default = "There's no date yet for the next update."
+months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+date_fmt = "{month} {d}, {y}"
+dday_left = "{days} days to go until {date}!"
+dday_today = "Today is the planned update day!"
+dday_past = "The planned date ({date}) has passed. Please check the portfolio site."
+ampm = ["AM", "PM"]
+time = "It's {hour}:{minute2} {ampm} (Korea time) 🕒"
+weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+today = "Today is {weekday}, {date} 📅"
+today_tail = " Take a look at {name}'s work while you're here!"
+stats_solo = "{name} did {count} projects solo."
+stats_leader = "{name} was the team leader on {count} projects."
+stats_launch = "{count} projects actually launched."
+stats_related = "There are {count} projects related to your question."
+stats_field = "{field}: {n}"
+stats_total = "The portfolio has {count} projects. By field: {detail}."
+etc = "Other"
+calc_zero = "You can't divide by zero 😅"
+calc = "{expr} = **{value}** 🧮 Math is fun, but how about {name}'s work?"
+best_scope_context = "from the projects you just saw"
+best_scope_all = "from all the projects"
+best = "The 'best' project depends on who's looking, and only {name} can really say. Instead, I picked standout projects {scope} using the data (launched → team leader → video → contribution)."
+reason_launched = "actually launched"
+reason_leader = "led the team"
+reason_video = "finished as a video"
+reason_contrib = "{n}% contribution"
+
+[profile]
+contact = "Email cccat980@gmail.com / Instagram @hun.its.ai / Behance @ohhyun / Pinterest @hyunyhi"
+update_note = "Hyun's 2026 work will be added to the portfolio by April 2027."
+
+# ---------- Projects (display text only; keywords help find projects from English questions) ----------
+[projects.P2]
+category = "3D, Cinematic Video"
+role = "Team Leader (65% contribution)"
+summary = """
+An Unreal Engine sci-fi/dystopian cinematic about a robot that carries memories through a world where humans have disappeared.
+Designed two characters: NOVA, a humanoid robot built from human memory data, and CANIS, a robot dog specialized in exploration and detection.
+Scope: 3D modeling, animation, level design, and VFX, from storyboard to final render.
+Process: planning & storyboard (from 2025.11.20) → modeling → scene building, lighting & VFX → camera sequences & character motion → editing, post-production & final render (to 2025.12.17).
+Tools listed in the detail image: Unreal Engine, Cinema 4D, Blender, After Effects, Premiere Pro.
+"""
+keywords = ["robot", "humanoid", "robot dog", "dystopia", "sci-fi", "memory"]
+
+[projects.P3]
+category = "3D, Cinematic Video"
+role = "Team Leader (75% contribution)"
+summary = """
+A neo-noir mystery cinematic (subtitle: Remains) in which a detective in a rainy city investigates 'memory itself', using a victim's diary as the clue.
+Created four characters: detective Jesse, an unidentified killer, the victim Kristofer, and a veteran police officer.
+Modeled the key clue, the diary, and a modular police line that is easy to place.
+Animated the diary pages in Blender and captured the characters' motion and facial expressions in real time with Unreal Engine Live Link.
+Designed a city of neon and wet roads and a closed interrogation room with high-contrast lighting.
+Scope: 3D modeling, rigging & animation, environment & level design, lighting, directing, sound design, and editing (Unreal Engine 5.7).
+Timeline in the detail image: 2025.12.31 – 2026.01.21.
+"""
+keywords = ["detective", "noir", "mystery", "diary", "crime"]
+
+[projects.P4]
+category = "3D, Anamorphic"
+role = "Team Leader (70% contribution)"
+summary = """
+Anamorphic content for an L-shaped vertical media screen on a building facade, showing the flow of the four seasons from spring cherry blossoms through summer, fall, and winter to the 2026 New Year sunrise.
+Because the L-shaped screen wraps the front and the corner, the image looks like it extends into real space.
+Flow: a door opens onto spring and cherry blossoms → petals turn into waves and a waterfall in summer → a train runs through autumn leaves in fall → a Christmas tree and snow globe in winter → the 2026 sunrise over the mountains.
+Used generative AI to explore each season's colors, lighting, and textures for the look and mood.
+Modeled a hanok (traditional Korean house), a curved cherry-blossom bridge, and a traditional wooden pavilion for the New Year scene.
+"""
+keywords = ["four seasons", "cherry blossom", "hanok", "media facade", "l-shaped", "new year", "train", "christmas", "snow globe", "season"]
+
+[projects.P5]
+category = "Graphic, Branding, Visual Identity"
+role = "Solo project (100% contribution)"
+summary = """
+A space-themed music ticket and album design project (Universe Music Ticket & Album).
+Mixed holographic materials with space visuals for a futuristic feel.
+Extended the identity across tickets, CD and vinyl album covers, and stickers.
+"""
+keywords = ["music", "ticket", "album", "hologram", "holographic", "vinyl", "space", "universe"]
+
+[projects.P6]
+category = "3D, Spatial Art"
+role = "Solo project (100% contribution)"
+summary = """
+3D spatial art of a small room floating in space, seen from an isometric view.
+Built a tiny world with a rabbit character, plants, furniture, and a rocket.
+"""
+keywords = ["isometric", "miniature", "rabbit", "small room", "game"]
+
+[projects.P7]
+category = "AI, Branding, Rebranding"
+role = "Team project (50% contribution)"
+summary = """
+An AI rebranding project that analyzed the tableware brand Odense and used generative AI to create an ad film and brand visuals for a tumbler with traditional Korean patterns.
+Odense: a tableware brand of Brandworks Korea (CJ ENM O Shopping), started in 2013 as a home-shopping private label and became an independent brand in 2017.
+Analyzed the brand philosophy, SWOT, product lines, and customer types to build an emotional branding and eco-friendly messaging strategy.
+Key message: "A century of beauty in a single sip." A tumbler that connects traditional patterns with modern lifestyles.
+Ad film: 16:9 Full HD, about 100 seconds, with jazz plus a hip-hop beat and ASMR sound effects.
+Also made Instagram and YouTube ad mockups.
+"""
+keywords = ["odense", "tumbler", "tableware", "traditional pattern", "advertising", "music", "eco-friendly"]
+
+[projects.P8]
+category = "UI/UX"
+role = "Solo project (100% contribution)"
+summary = """
+UI/UX for SafeCar, a vehicle safety app that detects accidents in real time and sends emergency alerts.
+Problem: if accident detection is inaccurate or alerts are late, rescue is delayed and accident records are hard to manage.
+Solution: detect collisions with sensors and AI, automatically notify emergency contacts with the GPS location, and record accident data automatically.
+Key screens: vehicle dashboard & monitoring, Bluetooth OBD scanner pairing, accident detection & automatic reporting, accident records, login & sign-up.
+Duration: 8 weeks in total (1 week research, 4 weeks UI/UX design, 2 weeks presentation).
+This project actually launched.
+"""
+keywords = ["safecar", "car", "collision", "driving", "vehicle", "bluetooth"]
+
+[projects.P9]
+category = "UI/UX"
+role = "Solo project (100% contribution)"
+summary = """
+UI/UX for TWINNY's autonomous order-picking robot (RAP), which carries items picked by workers in a logistics center.
+Worked through research → ideation → wireframes → design.
+Found the problems through on-site research at a logistics center, two personas (a 51-year-old short-term part-time worker and a 32-year-old logistics worker), a stakeholder map, and a customer journey map.
+Designed the tablet screen with large text and buttons and at-a-glance information, so that workers who aren't used to smartphones can use it.
+This project actually launched.
+"""
+keywords = ["robot", "logistics", "picking", "tablet", "persona", "autonomous"]
+
+[projects.P10]
+category = "AI, Fashion Film"
+role = "Team Leader (75% contribution)"
+summary = """
+A K-fashion film made with generative AI such as ComfyUI, expressing the feelings of each season from spring to winter in hanbok, modern, and newtro styles (team D.TO).
+Goal: build domestic and global competitiveness for Korean fashion through seasonal visuals, connecting generations, and K-culture.
+Concept: the past and present together, the flow of seasonal emotions, and harmony of the senses.
+Target: the MZ generation and global consumers, people who enjoy different styles, and people interested in fashion and culture.
+Split hanbok, modern, and newtro looks for each season and made mood boards.
+"""
+keywords = ["hanbok", "k-fashion", "newtro", "music", "mood board", "fashion", "season"]
+
+[projects.P11]
+category = "UI/UX, Web Dashboard"
+role = "Solo project (100% contribution)"
+summary = """
+UI/UX for TARP, a web dashboard for managing autonomous robots (dark theme).
+Key screens: login, robot details (specs, status, performance), workspace list (sort & filter), map, and support ticket form.
+Aimed for a high-contrast dark theme, intuitive navigation, and responsive design.
+Defined purple and green brand colors, a gray scale, and a type system.
+This project actually launched.
+"""
+keywords = ["dark theme", "robot monitoring", "autonomous", "admin", "workspace", "dashboard"]
+
+[projects.P12]
+category = "Graphic, Branding"
+role = "Solo project (100% contribution)"
+summary = """
+A graphic series of food emoji characters that bring fun to everyday items.
+Created characters like Mr. Potato (fries) and Mr. Baby Burger (hamburger), and phrases like 'Try it now' and 'So delicious'.
+Applied them to merchandise such as T-shirts, notebooks, stickers, and masking tape.
+"""
+keywords = ["food", "character", "fries", "burger", "merchandise", "sticker", "t-shirt", "emoji"]
+
+[projects.P13]
+category = "UI/UX, Mobile App"
+role = "Team project (50% contribution)"
+summary = """
+UI/UX for Savle, a savings service where people share goals and compete to save money together.
+Key features: anonymous goal sharing, a virtual savings calculator using amount and period, and polls on saving worries.
+Built for real together with a development team (with-savle.herokuapp.com).
+Designed to be responsive across web, mobile, and tablet.
+"""
+keywords = ["savings", "calculator", "responsive", "goal", "money"]
+
+[projects.P14]
+category = "UI/UX, Web"
+role = "Team Leader (80% contribution)"
+summary = """
+Web UI/UX for Bancow, a fractional investment service that lets people invest in Korean hanwoo cattle farms from 40,000 won.
+Created a design style guide (Noto Sans KR, blue main color) and a sitemap, and designed the main, info, notice, event, FAQ, partner inquiry, and admin pages.
+Placed the message 'Anyone can own hanwoo from 40,000 won' and buyer reviews on the main screen.
+"""
+keywords = ["hanwoo", "beef", "cattle", "fractional investment", "investment", "sitemap"]
+
+[projects.P1]
+category = "3D, Motion"
+role = "Solo project (100% contribution)"
+summary = """
+A Cinema 4D motion piece: a black curtain opens in the middle of a classical architectural space, and a crumpled, cloth-like form scatters to reveal a white high-top sneaker.
+"""
+keywords = ["shoes", "sneaker", "footwear", "curtain"]
+
+# ---------- Tool cards ----------
+[tools."Cinema 4D"]
+group = "3D"
+desc = "3D modeling, animation, and motion graphics"
+[tools."Unreal Engine"]
+group = "3D"
+desc = "Real-time 3D engine for games and cinematics"
+[tools.Blender]
+group = "3D"
+desc = "Free, open-source 3D tool from modeling to rendering"
+[tools.Rhino]
+group = "3D"
+desc = "3D tool strong at precise surface modeling, widely used in product and architectural design"
+[tools."After Effects"]
+group = "Video"
+desc = "Video compositing and motion graphics"
+[tools."Adobe Illustrator"]
+group = "Graphic"
+desc = "Vector graphics such as logos and icons"
+[tools.Photoshop]
+group = "Graphic"
+desc = "Photo editing and image compositing"
+[tools.Figma]
+group = "UI/UX"
+desc = "UI/UX design and collaborative prototyping"
+[tools.ComfyUI]
+group = "AI"
+desc = "Builds AI image and video generation flows by connecting nodes"
+[tools.Midjourney]
+group = "AI"
+desc = "AI that creates images from text descriptions"
+[tools.Suno]
+group = "AI"
+desc = "AI that creates music from text descriptions"
+[tools."VS Code"]
+group = "Dev"
+desc = "Code editor for basic coding and building web apps"
+[tools."바이브 코딩"]
+group = "AI"
+desc = "Vibe coding: building apps by talking with AI"
+
+# ---------- Question types (intents.toml): English keywords are added; answers are replaced ----------
+[intents.date]
+keywords = ["what's the date", "what is the date", "today's date", "what day is it", "what day is today", "what time is it", "current time", "time now"]
+
+[intents.dday]
+keywords = ["when will", "when is the update", "how many days", "how long until", "d-day", "countdown"]
+
+[intents.best]
+keywords = ["best work", "best project", "your best", "favorite project", "favourite project", "proudest", "standout", "must-see", "pick one", "recommend one", "which is the best"]
+think = ["The 'best' project… let me set the criteria first", "Comparing by launch, team leadership, video, and contribution…"]
+
+[intents.stats]
+keywords = ["how many", "number of", "count of", "in total"]
+
+[intents.calc]
+keywords = ["calculate", "plus", "minus", "times", "divided by"]
+
+[intents.about_hyun]
+keywords = ["who is hyun", "who's hyun", "about hyun", "what does hyun do", "who is the designer", "whose portfolio"]
+answers = [
+  "{name} is a {headline}. The site introduces the work as \"{tagline}\", and {project_count} projects are posted so far.",
+  "{name} is a {headline}, a designer moving between 3D, service design, and AI work. {launch_count} projects actually launched, and {name} led the team on {leader_count}.",
+]
+
+[intents.identity]
+keywords = ["who are you", "your name", "are you human", "are you a bot", "are you ai", "are you a robot", "chatbot", "introduce yourself"]
+answers = [
+  "Oh, I should have introduced myself! I'm Hyuny, the guide to {name}'s portfolio 🙂 Ask me anything about {name}'s {project_count} projects.",
+  "I'm Hyuny, {name}'s portfolio guide 🙂 I only answer from what's in the portfolio, and I don't make things up.",
+  "Call me Hyuny! I'm a portfolio chatbot that knows {name}'s {project_count} projects. Ask me about the work, roles, or tools.",
+  "I'm not a person. I'm Hyuny, {name}'s portfolio assistant. To keep my answers accurate, I only use what's in the portfolio.",
+]
+
+[intents.site]
+keywords = ["website", "site link", "site address", "portfolio link", "link to", "send me the link", "homepage"]
+answers = [
+  "Here are {name}'s portfolio site and channels. Use the buttons below!",
+  "You can see more of {name}'s work here. The site has all the projects, and Behance and Pinterest have work archives.",
+]
+
+[intents.resume]
+keywords = ["resume", "résumé", "curriculum vitae", "cover letter"]
+answers = [
+  "The resume isn't in the portfolio data. Please ask {name} directly: {contact}",
+  "Sorry, I don't have the resume file. If you ask by email, {name} may be able to send it to you.",
+]
+
+[intents.personal]
+keywords = ["salary", "how old", "your age", "birthday", "married", "girlfriend", "boyfriend", "dating", "home address", "where do you live", "where does hyun live", "phone number", "religion", "height", "weight", "blood type", "family", "hobby", "hobbies"]
+answers = [
+  "That isn't in the portfolio. For personal questions, please ask {name} directly: {contact}",
+  "That isn't in the portfolio. I only know about the work. If you're curious, ask {name} directly: {contact}",
+  "That isn't in the portfolio, and I won't guess. Please contact {name} directly: {contact}",
+]
+
+[intents.upcoming]
+keywords = ["latest", "recent", "newest", "new work", "next project", "this year", "lately", "what's new", "update"]
+answers = [
+  "{update_note} {dday} For now, I can show you the {project_count} projects in the portfolio. Pick from 3D, service design, or AI work!",
+  "The latest work isn't public yet. {update_note} Until then, I'll introduce {name}'s work through the {project_count} projects that are already up.",
+  "{name}'s new work hasn't been published anywhere yet. {update_note} Let me know which field you're curious about among the current projects.",
+]
+
+[intents.hiring]
+keywords = ["hire", "hiring", "freelance", "commission", "collaborate", "collaboration", "work together", "work with", "job offer", "interview", "recruit", "contract", "quote", "rate", "budget"]
+answers = [
+  "For hiring or collaboration, {name} can give you the most accurate answer. Feel free to send an email!",
+  "Sounds like a great offer! Schedules and terms aren't in the portfolio, so I can't answer for {name}. Please contact {name} directly.",
+  "If you'd like to work with {name}, email is the fastest way. You can send one with the button below.",
+]
+
+[intents.bridge_weather]
+keywords = ["weather", "raining", "rainy", "snowing", "hot today", "cold today", "spring", "summer", "autumn", "winter", "sunny"]
+answers = [
+  "I can't check the weather, but I can talk about seasons 🌤 Two projects have 'season' in their title.",
+  "I can't see outside, but I can show you the seasons in {name}'s work 🍂",
+]
+think = ["Hmm… I can't see the weather…", "Looking for projects connected to the seasons…"]
+
+[intents.bridge_food]
+keywords = ["lunch", "dinner", "breakfast", "hungry", "restaurant", "what to eat", "recipe", "snack", "dessert", "pizza", "chicken"]
+answers = [
+  "I can't pick a menu for you, but here's a project that'll make you feel full just looking at it 🍔",
+  "If we're talking food, I can't skip this one 🍕 It's {name}'s food graphic series.",
+]
+think = ["Menu recommendations aren't my specialty…", "Looking for projects related to food…"]
+
+[intents.bridge_space]
+keywords = ["outer space", "planet", "galaxy", "constellation", "night sky", "alien", "black hole", "astronaut"]
+answers = [
+  "I don't know the secrets of the universe, but I know a project named Universe 🌌",
+  "That question is too big for me 😅 but I can show you a project with the universe in its title.",
+]
+think = ["Space? That's a tough one…", "Looking for projects connected to space…"]
+
+[intents.bridge_fashion]
+keywords = ["clothes", "outfit", "what to wear", "shopping", "lookbook", "style tips"]
+answers = [
+  "I can't style you, but I can show you a fashion film 👗",
+  "If it's fashion, it's this one! A fashion film {name} made with AI.",
+]
+think = ["Outfit advice is hard for me…", "Looking for projects related to fashion…"]
+
+[intents.bridge_shoes]
+keywords = ["shoe", "sneakers", "nike", "boots"]
+answers = [
+  "If it's shoes, there's this project 👟",
+  "Since we're on shoes, here's a sneaker motion piece {name} made in Cinema 4D 👟",
+]
+think = ["Shoes, huh…", "Looking for a project with shoes…"]
+
+[intents.bridge_car]
+keywords = ["drive", "driving", "traffic", "parking", "driver's license"]
+answers = [
+  "I can't drive, but there's a UI that helps people drive safely 🚗",
+  "If it's cars, {name} designed a collision alert UI 🚗",
+]
+think = ["I can't drive…", "Looking for projects related to cars…"]
+
+[intents.bridge_robot]
+keywords = ["drone", "self-driving"]
+answers = [
+  "If it's robots, it's this project 🤖 UI/UX for an autonomous robot.",
+  "I'm sort of a robot myself 😉 but {name} designed screens for real robots.",
+]
+think = ["Robots… this one's close to home for me", "Looking for projects with robots…"]
+
+[intents.bridge_money]
+keywords = ["stock", "crypto", "bitcoin", "saving money", "invest", "get rich", "budgeting"]
+answers = [
+  "I can't give investment advice, but {name} designed money services 💰",
+  "Money talk is tricky 😅 but I can show you the savings app and investment web service {name} made.",
+]
+think = ["I can't give investment advice…", "Looking for service projects related to money…"]
+
+[intents.bridge_music]
+keywords = ["song", "playlist", "compose", "bgm"]
+answers = [
+  "I can't recommend songs, but {name} has video work made with the AI music tool Suno 🎵",
+  "Music! These two projects used the AI music tool Suno 🎶",
+]
+think = ["Song recommendations…", "Looking for projects that used a music tool…"]
+
+[intents.bridge_game]
+keywords = ["gaming", "minecraft", "sims", "nintendo", "video game"]
+answers = [
+  "I can't play games with you, but I can show you a 3D piece that builds a tiny world 🎮",
+  "Do you like games? Then you might like this isometric 3D piece 🎮",
+]
+think = ["Games, huh…", "Looking for a project that builds a tiny world…"]
+
+[intents.bridge_human]
+keywords = ["humanity", "lonely", "meaning of life", "what is life"]
+answers = [
+  "That's a hard question to answer… Instead, let me show you a project with 'human' in its title.",
+  "That's a deep question. I can't really answer it, but this project might be a small hint.",
+]
+think = ["Hmm… that's quite philosophical", "Looking for a project that might connect…"]
+
+[intents.empathy]
+keywords = ["tired", "exhausted", "sleepy", "stressed", "depressed", "sad", "burned out", "need a break"]
+answers = [
+  "You've worked hard today ☕ How about a short video to take a break?",
+  "Let's take a little break then 🙂 I picked some videos that are easy to watch.",
+]
+think = ["Sounds like you're worn out…", "Picking a video for a short break…"]
+
+[intents.strength]
+keywords = ["strength", "good at", "why should we hire", "what makes", "stand out", "skills", "what kind of designer", "style", "competitive"]
+answers = [
+  "Instead of making up praise, let me use the portfolio numbers. Of {name}'s {project_count} projects, {launch_count} actually launched and {name} led the team on {leader_count}, using {tool_count} tools. The most used are {top_tools}.",
+  "{name}'s title is {headline}. In the portfolio, {name} led the team on {leader_count} projects and finished {solo_count} projects solo, and {launch_count} of them actually launched.",
+  "Here's what the data says: {project_count} projects, {launch_count} launched, {leader_count} as team leader, {tool_count} tools. Check out the actual work with the 3D, service design, and AI work buttons!",
+]
+
+[intents.weakness]
+keywords = ["weakness", "weak point", "not good at", "improve", "downside"]
+answers = [
+  "Weaknesses aren't written in the portfolio, so I can't judge. Asking {name} directly is the most accurate.",
+  "I don't have anything to base that on 😅 Judge from the work in the portfolio, or ask {name}.",
+]
+
+[intents.philosophy]
+keywords = ["philosophy", "values", "vision", "goal", "dream", "inspiration", "what matters", "design philosophy"]
+answers = [
+  "{name} wrote this on the site: \"{tagline}\". Beyond aesthetics, {name} cares about building brand experiences that last.",
+  "{name}'s site introduction is \"{tagline}\". It describes redesigning user journeys into immersive digital experiences.",
+]
+
+[intents.process]
+keywords = ["process", "workflow", "how do you work", "how did you make", "how long did", "how long does", "timeline"]
+answers = [
+  "A detailed description of the process isn't in the data yet. By role, {name} led the team on {leader_count} projects and did {solo_count} solo. Open a project to see the process in its detail image.",
+  "The process is laid out in each project's detail image. Tell me a field you're curious about (3D, service design, AI, etc.) and I'll show you those projects.",
+]
+
+[intents.education]
+keywords = ["school", "university", "college", "major", "degree", "graduate", "certificate", "award", "competition", "english", "language skills", "career", "experience years", "previous company", "company"]
+answers = [
+  "Education and career details aren't in the portfolio, so I can't answer. Please ask {name} directly: {contact}",
+  "That part isn't in my data. Please ask {name} by email for the details.",
+]
+
+[intents.greeting]
+keywords = ["hello", "hi", "hey", "good morning", "good afternoon", "good evening", "nice to meet"]
+answers = [
+  "Hello! I'm Hyuny, {name}'s portfolio assistant 👋 Ask me anything about the work, roles, or tools.",
+  "Nice to meet you! I can guide you through {name}'s {project_count} projects. Start with the suggested questions below.",
+  "Hi there 🙂 Which of {name}'s 3D, service design, or AI work are you curious about?",
+]
+
+[intents.thanks]
+keywords = ["thank", "thanks", "thx", "appreciate"]
+answers = [
+  "Glad I could help! Ask me anything else anytime.",
+  "You're welcome 🙂 If you'd like to talk to {name} directly, reach out by email or Instagram.",
+]
+
+[intents.bye]
+keywords = ["bye", "goodbye", "see you", "see ya", "gotta go"]
+answers = [
+  "Thanks for stopping by! I hope {name}'s work stays with you 👋",
+  "Goodbye! Come back and ask anytime.",
+]
+
+[intents.praise]
+keywords = ["awesome", "amazing", "cool", "great", "beautiful", "impressive", "wow", "love it", "nice work"]
+answers = [
+  "So glad you think so! If you'd like to tell {name} directly, use the button below.",
+  "Thank you 😊 If you liked a project, I can find similar ones. Just tell me the field!",
+]
+
+[intents.negative]
+keywords = ["boring", "ugly", "weird", "stupid", "dumb", "annoying", "hate", "not great"]
+answers = [
+  "Sorry it didn't meet your expectations. There's work in other fields too. Want to pick from 3D, service design, or AI work?",
+  "Thanks for the honest feedback. If I misunderstood you, please try rephrasing the question.",
+]
+
+[intents.help]
+keywords = ["what can i ask", "what can you do", "help", "how to use", "how does this work", "features"]
+answers = [
+  "You can ask about: work by field (3D, service design, AI, video, branding), launched products, team leadership, tools, and how to get in touch. You can also ask by tool name (e.g. Figma, Unreal)!",
+  "I know {name}'s {project_count} projects and {tool_count} tools. Try asking \"Show me 3D work\" or \"Which projects used Figma?\"",
+]
+
+[intents.offtopic]
+keywords = ["news", "translate", "write code", "coding", "programming", "homework", "math", "horoscope", "lottery", "politics", "sports", "football", "soccer", "baseball"]
+answers = [
+  "Hmm… that's outside what I know 😅 But I can confidently guide you through {name}'s 3D, service design, and AI work!",
+  "I thought about it, but that's not my area. I'd be happy to answer about {name}'s work or way of working.",
+  "Sorry, I can't answer things outside the portfolio accurately. Explore {name}'s work with the suggested questions below!",
+]
+think = ["Hmm… that's outside the portfolio", "Still checking if there's something to connect it to…"]
+
+[intents.small_howareyou]
+keywords = ["how are you", "how's it going", "how are things", "what are you doing", "are you busy"]
+answers = [
+  "I'm always good 🙂 I've been waiting for questions while looking at {name}'s {project_count} projects. What are you curious about today?",
+  "I was just going through {name}'s work again! Want to look together?",
+  "I'm doing well, thanks 😊 How's your day been? Maybe take a break with a video piece.",
+]
+
+[intents.small_food_bot]
+keywords = ["did you eat", "have you eaten", "had lunch", "had dinner", "had coffee"]
+answers = [
+  "I live on portfolio data instead of food 😋 If you haven't eaten yet, how about the Food Emojis series? It'll fill you up just looking at it.",
+  "I'm a chatbot so I can't eat, but I feel full anyway! I hope you had something tasty 🍚",
+]
+
+[intents.small_likes]
+keywords = ["what do you like", "your favorite", "your favourite", "what's your taste"]
+answers = [
+  "I like it best when I'm talking about {name}'s work 🙂 Especially the moment I get a question!",
+  "My taste? If I had to choose, I get excited introducing the projects with videos. Want to see the video work?",
+]
+
+[intents.small_affection]
+keywords = ["love you", "i like you", "you're cute", "so cute", "be friends", "miss you"]
+answers = [
+  "Aww, thank you 😊 I'm glad you came by. Please keep exploring {name}'s work!",
+  "That really cheers me up 🥰 The best way to be friends with me is to talk about {name}'s work!",
+]
+
+[intents.small_joke]
+keywords = ["joke", "funny", "make me laugh"]
+answers = [
+  "What's a designer's scariest phrase? \"Just a small revision, please\" 😆 How many of those do you think {name} survived?",
+  "I'm not great at jokes… but I do know how a 3D designer feels waiting for a render to finish ⏳ Want to see the 3D work?",
+]
+
+[intents.small_bored]
+keywords = ["bored", "boring day", "play with me", "nothing to do"]
+answers = [
+  "When you're bored, videos are the best! How about one of {name}'s cinematic films? 🎬",
+  "Then let's do a quiz! How many tools does {name} use? Ask me \"How many tools?\" for the answer 😉",
+]
+
+[intents.small_weekend]
+keywords = ["weekend", "holiday", "friday", "monday", "vacation"]
+answers = [
+  "Any plans for the weekend? 🙂 There's some video work that's nice to watch on a day off!",
+  "Monday or Friday, you're always welcome to browse {name}'s work 😄",
+]
+
+[intents.smalltalk]
+keywords = ["lol", "haha", "hmm", "i see", "got it", "okay", "ok", "cool cool"]
+answers = [
+  "🙂 Feel free to ask anything about {name}'s work!",
+  "I'm not great at small talk, but I'm confident about the work. Want to start with the video projects?",
+  "Sure! Talk to me anytime if you have more questions 😊",
+]
+
+[fallback]
+answers = [
+  "Hmm… \"{question}\" is hard to answer from what I know about the portfolio 😅 I'm confident about {name}'s 3D, service design, and AI work, though!",
+  "Oops, that's something I don't really know. But I know {name}'s work better than anyone. Would you pick a field you're curious about?",
+  "\"{question}\"… I looked hard, but it isn't in the portfolio. I don't want to make things up 🙂 How about exploring with the suggested questions below?",
+  "I can't answer that accurately. If you're curious about {name}'s work, roles, or tools, try rephrasing the question a little!",
+]
+think = ["Hmm… thinking about what you mean…", "Looking for something in the portfolio that might connect…"]

@@ -16,17 +16,17 @@ import streamlit as st
 import backend
 import mock_ai
 
-# 추천 질문 (버튼 라벨 → 실제 질문). 위에 있을수록 앞에 나온다 (중요한 순서)
-SUGGESTIONS = {
-    ":material/view_in_ar: 3D 작업": "3D 작업 있어요?",
-    ":material/devices: 서비스 디자인": "서비스 디자인 작업 보여 주세요.",
-    ":material/auto_awesome: AI 작업물": "AI 작업물 보여 주세요.",
-    ":material/movie: 영상 작업": "영상 작업 보여 주세요.",
-    ":material/rocket_launch: 출시 경험": "실제로 출시된 프로젝트가 있나요?",
-    ":material/groups: 팀 리더 경험": "팀을 이끈 경험이 있나요?",
-    ":material/palette: 브랜딩 경험": "브랜딩 프로젝트 해 본 적 있어요?",
-    ":material/handyman: 사용 툴": "주로 어떤 툴을 쓰나요?",
-    ":material/mail: 연락 방법": "연락은 어떻게 하면 되나요?",
+# 추천 질문 칩 아이콘. 글자와 질문은 언어별로 data/lang/<lang>.toml의 [ui.chips]에 있다 (순서도 그 파일 순서).
+CHIP_ICONS = {
+    "c3d": ":material/view_in_ar:",
+    "service": ":material/devices:",
+    "ai": ":material/auto_awesome:",
+    "video": ":material/movie:",
+    "launch": ":material/rocket_launch:",
+    "leader": ":material/groups:",
+    "branding": ":material/palette:",
+    "tools": ":material/handyman:",
+    "contact": ":material/mail:",
 }
 
 # 화면 꾸미기 CSS. key를 준 컨테이너가 만드는 .st-key-<key> 클래스만 겨냥한다.
@@ -34,6 +34,12 @@ SUGGESTIONS = {
 # - chips: 추천 질문 버튼 (어두운 둥근 칩, 가운데 정렬, 마우스를 올리면 보라 테두리)
 # - detail_view: 상세 보기를 이미지 그 자체인 전체 화면 팝업으로
 STYLE = """<style>
+/* 오른쪽 위 언어 토글: 작게 */
+/* 언어 토글: 대화가 길어져 스크롤해도 우측 상단에 고정 */
+.st-key-lang_switch { position: fixed; top: 3.6rem; right: 1.5rem; width: auto !important; z-index: 999991; }
+.st-key-lang_switch [data-testid="stButtonGroup"] { background: #120E1E; border-radius: .6rem; box-shadow: 0 4px 16px rgba(0,0,0,.45); }
+.st-key-lang_switch button { padding: .15rem .7rem !important; min-height: 0 !important; }
+.st-key-lang_switch button p { font-size: .8rem !important; }
 .st-key-hero h1 { font-size: 3.6rem; font-weight: 500; letter-spacing: -.02em; padding: 0; }
 .st-key-hero p { color: #CFC8E3; font-size: 1.05rem; line-height: 1.7; }
 .st-key-hero .st-key-hero_note p { color: #8E86A8; font-size: .8rem; line-height: 1.5; }
@@ -241,10 +247,39 @@ AVATAR_USER = str(ASSETS / "avatar_user.png")
 SITE_LOCKED = True
 
 # 첫 화면 말풍선 (cls로 데스크톱용/휴대폰용을 나눈다)
-BUBBLE = '<div class="hyuny-bubble {cls}">궁금한 점을 물어보세요! <span>✦</span></div>'
-SITE_LABEL = "포트폴리오 사이트"
+BUBBLE = '<div class="hyuny-bubble {cls}">{text} <span>✦</span></div>'
 
 st.set_page_config(page_title="Ask Hyuny", page_icon=":material/forum:")
+
+# ---------- 언어 ----------
+# 오른쪽 위 토글로 고른 언어. session_state에 두어 화면이 다시 그려져도 유지된다 (기본 한국어).
+if "lang" not in st.session_state:
+    st.session_state.lang = backend.DEFAULT_LANG
+    st.session_state.lang_last = backend.DEFAULT_LANG
+lang: str = st.session_state.lang or st.session_state.lang_last
+
+
+def keep_lang() -> None:
+    """언어 토글에서 지금 언어를 다시 눌러 선택이 풀리면 원래 언어로 되돌린다."""
+    if st.session_state.lang is None:
+        st.session_state.lang = st.session_state.lang_last
+    st.session_state.lang_last = st.session_state.lang
+
+
+def t(key: str, **values: Any) -> str:
+    """지금 언어의 화면 글자 (data/lang/<lang>.toml의 [ui]). 없으면 한국어."""
+    ui = backend.load_lang(lang).get("ui", {})
+    text = ui.get(key, backend.load_lang(backend.DEFAULT_LANG)["ui"].get(key, key))
+    return text.format(**values) if values else text
+
+
+def chips(language: str) -> dict[str, str]:
+    """추천 질문 칩 {아이콘+라벨: 질문} (그 언어로)."""
+    table = backend.load_lang(language).get("ui", {}).get("chips", {})
+    return {f"{CHIP_ICONS.get(k, '')} {c['label']}": c["q"] for k, c in table.items()}
+
+
+SUGGESTIONS = chips(lang)
 
 
 # ---------- 데이터 ----------
@@ -266,7 +301,13 @@ def load_tools(mtime: float) -> dict[str, dict[str, Any]]:
 
 
 def typing_effect(text: str) -> Iterator[str]:
-    """답변을 한 단어씩 보여 줘서 AI가 말하는 느낌을 낸다."""
+    """답변을 조금씩 보여 줘서 AI가 말하는 느낌을 낸다.
+    띄어쓰기가 있는 언어는 한 단어씩, 중국어·일본어는 세 글자씩."""
+    if lang in ("zh", "ja"):
+        for i in range(0, len(text), 3):
+            yield text[i : i + 3]
+            time.sleep(0.02)
+        return
     for word in text.split(" "):
         yield word + " "
         time.sleep(0.02)
@@ -281,29 +322,29 @@ def think(prompt: str, result: dict[str, Any], project_count: int) -> float:
     """답하기 전 '생각 중' 표시. 어려운 질문은 단계를 보여 주며 길게, 쉬운 질문은 짧게. 걸린 초를 돌려준다."""
     slot = st.empty()
     if not is_hard(prompt, result):
-        with slot, st.spinner("Hyuny가 답을 찾는 중…"):
+        with slot, st.spinner(t("searching")):
             time.sleep(0.4)
         slot.empty()
         return 0.0
     found = len(result["sources"])
     if result.get("think"):
         # 주제에서 벗어난 질문·답하기 어려운 질문: 데이터에 적힌 '고민' 문장을 보여 준다
-        steps = [*result["think"], f"관련 작품 {found}개를 찾았어요" if found else "답변을 정리하는 중…"]
-        label = "Hyuny가 고민하는 중…"
+        steps = [*result["think"], t("step_related", n=found) if found else t("step_arrange")]
+        label = t("pondering")
     else:
         steps = [
-            "질문을 이해하는 중…",
-            f"포트폴리오 작품 {project_count}개를 살펴보는 중…",
-            f"근거 작품 {found}개를 찾았어요" if found else "포트폴리오에 있는 내용만 골라 답변을 정리하는 중…",
+            t("step_understand"),
+            t("step_scan", n=project_count),
+            t("step_found", n=found) if found else t("step_compose"),
         ]
-        label = "Hyuny가 생각하는 중…"
+        label = t("thinking")
     start = time.perf_counter()
     # key="thinking": 이 상자가 있는 동안만 프로필 아바타에 보라색 로딩 링이 돈다 (CSS)
     with slot.container(key="thinking"), st.status(label, expanded=True) as status:
         for step in steps:
             st.write(step)
             time.sleep(0.6)
-        status.update(label="생각 완료", state="complete", expanded=False)
+        status.update(label=t("think_done"), state="complete", expanded=False)
     slot.empty()  # 생각 과정 상자는 지우고, 걸린 시간만 아래 캡션으로 남긴다
     return round(time.perf_counter() - start, 1)
 
@@ -311,7 +352,7 @@ def think(prompt: str, result: dict[str, Any], project_count: int) -> float:
 def show_thought(seconds: float | None) -> None:
     """어려운 질문에 답할 때 생각한 시간을 작게 보여 준다."""
     if seconds:
-        st.caption(f":material/psychology: {seconds}초 동안 생각했어요")
+        st.caption(f":material/psychology: {t('thought', s=seconds)}")
 
 
 def show_detail(project: dict[str, Any]) -> None:
@@ -322,7 +363,7 @@ def show_detail(project: dict[str, Any]) -> None:
         with st.container(key="detail_view", gap=None):
             if project.get("video"):
                 st.video(project["video"], width="stretch")
-            st.image(project["detail_image"], width="stretch", alt=f"{project['title']} 상세 이미지")
+            st.image(project["detail_image"], width="stretch", alt=t("detail_alt", title=project["title"]))
 
     st.dialog(project["title"], width=4000)(body)()
 
@@ -332,7 +373,7 @@ def show_sources(ids: list[str], projects: dict[str, dict[str, Any]], msg_id: st
     items = [projects[i] for i in ids if i in projects]
     if not items:
         return
-    st.caption(f"근거 작품 {len(items)}개")
+    st.caption(t("sources", n=len(items)))
     # 3개씩 줄을 나눠 그린다. 줄마다 이미지 줄과 버튼 줄을 따로 그려서,
     # 이미지 높이가 달라도 버튼이 한 줄로 맞춰진다. 칸 수는 항상 3이라 작품 크기가 같다.
     per_row = 3
@@ -346,7 +387,7 @@ def show_sources(ids: list[str], projects: dict[str, dict[str, Any]], msg_id: st
                 p["title"],
                 icon=":material/play_circle:" if has_video else ":material/zoom_in:",
                 type="tertiary",
-                help="영상과 상세 이미지 보기" if has_video else "상세 이미지 크게 보기",
+                help=t("detail_video") if has_video else t("detail_image"),
                 key=f"detail_{msg_id}_{p['id']}",
             ):
                 show_detail(p)
@@ -362,10 +403,10 @@ def show_more(more: dict[str, Any] | None) -> None:
     if links:
         with st.container(horizontal=True, gap="small", wrap=True):
             for link in links:
-                locked = SITE_LOCKED and link["label"] == SITE_LABEL
+                locked = SITE_LOCKED and link["url"] == profile.get("site")
                 st.link_button(
                     link["label"], link["url"], icon=link.get("icon"),
-                    disabled=locked, help="지금은 막혀있어요" if locked else None,
+                    disabled=locked, help=t("site_locked") if locked else None,
                 )
 
 
@@ -374,17 +415,21 @@ def avatar(role: str) -> str:
     return AVATAR_HYUNY if role == "assistant" else AVATAR_USER
 
 
-@st.dialog("1:1 문의하기")
 def inquiry_dialog(email: str) -> None:
-    """이메일 문의 팝업: 제목·내용을 적으면 메일 앱이 그 내용으로 열린다. (외부 API 없이 mailto 링크만 쓴다)"""
-    # key: 이 팝업만 화면 가운데 + 검은 60% 배경으로 꾸미는 CSS 표시
-    with st.container(key="inquiry_view"):
-        st.caption(f"{profile['name']}에게 이메일로 직접 문의할 수 있어요.")
-        st.text_input("받는 사람", email, disabled=True)
-        subject = st.text_input("제목", placeholder="예: 프로젝트 협업 문의")
-        body = st.text_area("내용", placeholder="문의하실 내용을 적어 주세요.", height=140)
-        url = f"mailto:{email}?subject={quote(subject or 'Ask Hyuny 문의')}&body={quote(body)}"
-        st.link_button("메일 앱에서 보내기", url, icon=":material/send:", type="primary", width="stretch")
+    """이메일 문의 팝업: 제목·내용을 적으면 메일 앱이 그 내용으로 열린다. (외부 API 없이 mailto 링크만 쓴다)
+    팝업 제목도 언어를 따라가도록 열 때마다 만든다."""
+
+    def body_fn() -> None:
+        # key: 이 팝업만 화면 가운데 + 검은 60% 배경으로 꾸미는 CSS 표시
+        with st.container(key="inquiry_view"):
+            st.caption(t("inquiry_caption", name=profile["name"]))
+            st.text_input(t("inquiry_to"), email, disabled=True)
+            subject = st.text_input(t("inquiry_subject"), placeholder=t("inquiry_subject_ph"))
+            body = st.text_area(t("inquiry_body"), placeholder=t("inquiry_body_ph"), height=140)
+            url = f"mailto:{email}?subject={quote(subject or t('inquiry_default_subject'))}&body={quote(body)}"
+            st.link_button(t("inquiry_send"), url, icon=":material/send:", type="primary", width="stretch")
+
+    st.dialog(t("inquiry"))(body_fn)()
 
 
 def tool_icon(name: str, info: dict[str, Any]) -> str:
@@ -408,20 +453,20 @@ def show_tools(names: list[str], usage: dict[str, list[str]], info: dict[str, di
             tool = info.get(name, {})
             titles = usage.get(name, [])
             with col, st.container(border=True, horizontal=True, vertical_alignment="center"):
-                st.image(tool_icon(name, tool), width=48, alt=f"{name} 아이콘")
+                st.image(tool_icon(name, tool), width=48, alt=t("tool_alt", name=name))
                 with st.container(gap=None):
                     group = f" :violet-badge[{tool['group']}]" if tool.get("group") else ""
                     st.markdown(f"**{name}**{group}")
                     if tool.get("desc"):
                         st.caption(tool["desc"])
                     if titles:
-                        more = " 외" if len(titles) > 2 else ""
-                        st.caption(f"{len(titles)}개 프로젝트 · {', '.join(titles[:2])}{more}")
+                        more = t("tool_more") if len(titles) > 2 else ""
+                        st.caption(t("tool_projects", n=len(titles), titles=", ".join(titles[:2]) + more))
 
 
 def suggestion_pills(options: list[str], key: str, width: str = "content") -> str | None:
     """추천 질문 칩. 고른 라벨을 돌려준다."""
-    return st.pills("추천 질문", options, label_visibility="collapsed", key=key, width=width)
+    return st.pills(t("suggest_label"), options, label_visibility="collapsed", key=key, width=width)
 
 
 def reset_chat() -> None:
@@ -441,19 +486,27 @@ def open_chat(chat_id: str) -> None:
 
 
 # 추천 질문 → 칩 이름 ("3D 작업 있어요?" → "3D 작업"). 대화 제목에 쓴다.
-QUESTION_LABELS = {q: label.split(" ", 1)[1] for label, q in SUGGESTIONS.items()}
+# 지금 언어의 칩 이름으로 보이게, 모든 언어의 질문을 지금 언어의 라벨로 잇는다.
+_chip_keys = list(backend.load_lang(backend.DEFAULT_LANG)["ui"]["chips"])
+_here = backend.load_lang(lang).get("ui", {}).get("chips", {})
+QUESTION_LABELS = {
+    c["q"]: _here.get(k, c)["label"]
+    for language in backend.LANGS
+    for k, c in backend.load_lang(language).get("ui", {}).get("chips", {}).items()
+    if k in _chip_keys
+}
 
 
 def chat_title(msgs: list[dict[str, Any]]) -> str:
     """대화 제목: 첫 질문이 추천 질문이면 칩 이름, 작품 하나를 물었으면 그 작품 이름,
     아니면 첫 질문을 짧게 다듬는다."""
-    first_q = next((m["content"] for m in msgs if m["role"] == "user"), "새 대화")
+    first_q = next((m["content"] for m in msgs if m["role"] == "user"), t("new_chat"))
     if first_q in QUESTION_LABELS:
         return QUESTION_LABELS[first_q]
     first_a = next((m for m in msgs if m["role"] == "assistant"), {})
     sources = first_a.get("sources", [])
     if len(sources) == 1 and sources[0] in projects:
-        return projects[sources[0]]["title"].split(":")[0].strip() + " 이야기"
+        return t("chat_about", title=projects[sources[0]]["title"].split(":")[0].strip())
     text = first_q.strip().rstrip("?!.~ ")
     return text if len(text) <= 18 else text[:18].rstrip() + "…"
 
@@ -461,9 +514,9 @@ def chat_title(msgs: list[dict[str, Any]]) -> str:
 # ---------- 준비 ----------
 
 portfolio = load_portfolio(backend.DATA_PATH.stat().st_mtime)
-profile = portfolio["profile"]
+profile = backend.localized_profile(portfolio, lang)  # 업데이트 안내 등을 지금 언어로
 projects = backend.filled_projects(portfolio)
-tools_info = load_tools(backend.TOOLS_PATH.stat().st_mtime)
+tools_info = backend.localized_tools(load_tools(backend.TOOLS_PATH.stat().st_mtime), lang)
 usage = backend.tool_usage(portfolio)
 
 # 대화 기록은 session_state에 저장한다. 대화마다 {id: {"messages": [...]}}로 나눠 두고,
@@ -479,9 +532,9 @@ st.html(STYLE)
 
 # ---------- 사이드바 ----------
 with st.sidebar:
-    st.button("새 대화", key="new_chat", icon=":material/edit_square:", width="stretch", on_click=reset_chat)
+    st.button(t("new_chat"), key="new_chat", icon=":material/edit_square:", width="stretch", on_click=reset_chat)
 
-    st.caption("오늘")
+    st.caption(t("today"))
     # 대화 하나당 한 줄. 최근 대화가 위로 온다. 누르면 그 대화로 들어간다.
     history = [(cid, c["messages"]) for cid, c in st.session_state.chats.items() if c["messages"]]
     if history:
@@ -495,20 +548,20 @@ with st.sidebar:
                     key=f"chat_{cid}",
                     type="tertiary",  # 버튼 테두리 없이 글처럼 보이게 (누르면 그 대화로 들어간다)
                     width="stretch",
-                    help=f"질문 {count}개",
+                    help=t("question_count", n=count),
                     on_click=open_chat,
                     args=(cid,),
                 )
     else:
-        st.caption("아직 대화가 없어요.")
+        st.caption(t("no_chats"))
 
     st.space("large")
     st.divider()
     st.markdown(f"**{profile['name']}**")
     st.caption(profile["headline"])
     st.link_button(
-        SITE_LABEL, profile["site"], icon=":material/open_in_new:", width="stretch",
-        disabled=SITE_LOCKED, help="지금은 막혀있어요" if SITE_LOCKED else None,
+        t("site_button"), profile["site"], icon=":material/open_in_new:", width="stretch",
+        disabled=SITE_LOCKED, help=t("site_locked") if SITE_LOCKED else None,
     )
     with st.container(horizontal=True, gap="xsmall"):
         for link in profile.get("links", []):
@@ -519,22 +572,26 @@ with st.sidebar:
     if email:
         st.space("small")
         with st.container(key="inquiry", width="content"):
-            if st.button("1:1 문의하기", key="inquiry_btn", icon=":material/support_agent:", type="secondary"):
+            if st.button(t("inquiry"), key="inquiry_btn", icon=":material/support_agent:", type="secondary"):
                 inquiry_dialog(email)
+
+# 오른쪽 위 언어 토글 (한국어 / English / 中文 / 日本語)
+with st.container(key="lang_switch", horizontal=True, horizontal_alignment="right"):
+    st.segmented_control(
+        t("lang_label"), list(backend.LANGS), format_func=backend.LANGS.get, key="lang",
+        label_visibility="collapsed", on_change=keep_lang,
+    )
 
 # 사이드바를 접었을 때(태블릿·휴대폰)만 보이는 떠 있는 버튼 (보이기/위치는 CSS)
 with st.container(key="fab_new", width="content"):
-    st.button("새 대화", key="new_chat_top", icon=":material/edit_square:", on_click=reset_chat)
+    st.button(t("new_chat"), key="new_chat_top", icon=":material/edit_square:", on_click=reset_chat)
 if email:
     with st.container(key="fab_inquiry", width="content"):
-        if st.button("1:1 문의하기", key="inquiry_btn_top", icon=":material/support_agent:"):
+        if st.button(t("inquiry"), key="inquiry_btn_top", icon=":material/support_agent:"):
             inquiry_dialog(email)
 
 if not projects:
-    st.warning(
-        "data/portfolio.toml에 프로젝트 내용을 채워야 Hyuny가 제대로 답할 수 있어요.",
-        title="포트폴리오 데이터가 비어 있어요",
-    )
+    st.warning(t("empty_body"), title=t("empty_title"))
 
 prompt: str | None = None
 
@@ -542,17 +599,13 @@ if not messages:
     # ---------- 첫 화면: 가운데에 제목 | 설명, 그 아래 입력창과 추천 질문 ----------
     landing = st.empty()  # 질문이 들어오면 통째로 치운다
     with landing.container(key="landing"):  # key: 화면 크기별 배치를 바꾸는 CSS 표시
-        st.space(110)  # 위쪽 여백: 제목·입력창·칩 묶음이 화면 가운데쯤 오도록
+        st.space(70)  # 위쪽 여백: 제목·입력창·칩 묶음이 화면 가운데쯤 오도록 (언어 토글 줄 높이만큼 줄임)
         # 제목 아래에 설명을 쌓고, 둘 다 가운데 정렬
         with st.container(key="hero", horizontal_alignment="center", gap=32):  # 제목과 설명 사이 간격 (px)
             # anchor=False: 제목 옆 링크 아이콘 자리를 없애서 설명과 정확히 가운데가 맞게
             st.title("Ask Hyuny", width="content", text_alignment="center", anchor=False)
             with st.container(horizontal_alignment="center", gap="small"):
-                st.markdown(
-                    f"{profile['name']}의 포트폴리오 어시스턴트 **Hyuny**예요.  \n"
-                    "프로젝트, 역할, 사용 툴을 물어보면 실제 작품과 함께 알려 드려요.",
-                    text_alignment="center",
-                )
+                st.markdown(t("hero_desc", name=profile["name"]), text_alignment="center")
                 # 아직 올라오지 않은 작업 안내 (portfolio.toml의 update_note): 설명 바로 밑에 작게
                 if note := profile.get("update_note"):
                     with st.container(key="hero_note", width="content"):
@@ -561,11 +614,11 @@ if not messages:
         # (CSS position:absolute라서 입력창·칩의 폭은 그대로다)
         with st.container(key="ask_col", gap="small"):
             with st.container(key="mascot", width="content"):
-                st.image(GHOST_WAVE, width=80, alt="손을 흔드는 Hyuny")
-                st.html(BUBBLE.format(cls="hyuny-bubble-m"))  # 휴대폰: 캐릭터 오른쪽 위 말풍선
-            st.html(BUBBLE.format(cls="hyuny-bubble-d"))  # 데스크톱·태블릿: 입력창 위 말풍선
+                st.image(GHOST_WAVE, width=80, alt=t("mascot_alt"))
+                st.html(BUBBLE.format(cls="hyuny-bubble-m", text=t("bubble")))  # 휴대폰: 캐릭터 오른쪽 위 말풍선
+            st.html(BUBBLE.format(cls="hyuny-bubble-d", text=t("bubble")))  # 데스크톱·태블릿: 입력창 위 말풍선
             prompt = st.chat_input(
-                f"{profile['name']}에 대해 물어보세요", key="landing_input", submit_mode="disable"
+                t("placeholder", name=profile["name"]), key="landing_input", submit_mode="disable"
             )
             # 칩이 많아도 잘리지 않게 폭을 꽉 채우고 줄바꿈한다
             with st.container(key="chips"):
@@ -587,9 +640,7 @@ else:
                 show_more(msg.get("more"))
 
     followup_slot = st.bottom.empty()  # 입력창 바로 위 자리 (입력창보다 먼저 만들어야 위에 놓인다)
-    prompt = st.chat_input(
-        f"{profile['name']}에 대해 물어보세요", key="chat_input", submit_mode="disable"
-    )
+    prompt = st.chat_input(t("placeholder", name=profile["name"]), key="chat_input", submit_mode="disable")
     if not prompt:
         remaining = [label for label, q in SUGGESTIONS.items() if q not in asked]
         # 마지막 답변 id로 key를 만들어서, 새 답변이 오면 선택이 비워진 채로 다시 나온다
@@ -608,7 +659,7 @@ if prompt:
     with st.chat_message("user", avatar=AVATAR_USER):
         st.markdown(prompt)
 
-    result = mock_ai.ask(prompt, portfolio, context)  # AI 응답은 mock_ai.ask()만 호출한다
+    result = mock_ai.ask(prompt, portfolio, context, lang)  # AI 응답은 mock_ai.ask()만 호출한다 (지금 언어로)
     msg_id = uuid.uuid4().hex
     with st.chat_message("assistant", avatar=AVATAR_HYUNY):
         thought = think(prompt, result, len(projects))  # 답하기 전 '생각 중' 표시

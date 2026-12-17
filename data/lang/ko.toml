@@ -1,0 +1,107 @@
+# 한국어 (기본 언어): 화면 글자(ui)와 답변 문장 틀(msg).
+# 작품 설명·질문 유형 답변 같은 한국어 내용은 원본 파일(portfolio.toml, intents.toml, tools.toml)에 있다.
+# 다른 언어 파일(en.toml, zh.toml, ja.toml)은 같은 키를 그 언어로 적는다.
+# {name} 같은 자리는 코드가 채운다. 키 이름은 바꾸지 않는다.
+
+[ui]
+lang_label = "언어"
+new_chat = "새 대화"
+today = "오늘"
+no_chats = "아직 대화가 없어요."
+question_count = "질문 {n}개"
+site_button = "포트폴리오 사이트"
+site_locked = "지금은 막혀있어요"
+inquiry = "1:1 문의하기"
+inquiry_caption = "{name}에게 이메일로 직접 문의할 수 있어요."
+inquiry_to = "받는 사람"
+inquiry_subject = "제목"
+inquiry_subject_ph = "예: 프로젝트 협업 문의"
+inquiry_body = "내용"
+inquiry_body_ph = "문의하실 내용을 적어 주세요."
+inquiry_default_subject = "Ask Hyuny 문의"
+inquiry_send = "메일 앱에서 보내기"
+empty_title = "포트폴리오 데이터가 비어 있어요"
+empty_body = "data/portfolio.toml에 프로젝트 내용을 채워야 Hyuny가 제대로 답할 수 있어요."
+hero_desc = "{name}의 포트폴리오 어시스턴트 **Hyuny**예요.  \n프로젝트, 역할, 사용 툴을 물어보면 실제 작품과 함께 알려 드려요."
+bubble = "궁금한 점을 물어보세요!"
+placeholder = "{name}에 대해 물어보세요"
+mascot_alt = "손을 흔드는 Hyuny"
+searching = "Hyuny가 답을 찾는 중…"
+thinking = "Hyuny가 생각하는 중…"
+pondering = "Hyuny가 고민하는 중…"
+step_understand = "질문을 이해하는 중…"
+step_scan = "포트폴리오 작품 {n}개를 살펴보는 중…"
+step_found = "근거 작품 {n}개를 찾았어요"
+step_compose = "포트폴리오에 있는 내용만 골라 답변을 정리하는 중…"
+step_related = "관련 작품 {n}개를 찾았어요"
+step_arrange = "답변을 정리하는 중…"
+think_done = "생각 완료"
+thought = "{s}초 동안 생각했어요"
+sources = "근거 작품 {n}개"
+detail_video = "영상과 상세 이미지 보기"
+detail_image = "상세 이미지 크게 보기"
+detail_alt = "{title} 상세 이미지"
+tool_alt = "{name} 아이콘"
+tool_projects = "{n}개 프로젝트 · {titles}"
+tool_more = " 외"
+chat_about = "{title} 이야기"
+suggest_label = "추천 질문"
+
+# 추천 질문 칩: label = 버튼 글자, q = 누르면 보내는 질문 (순서 = 화면 순서)
+[ui.chips]
+c3d = { label = "3D 작업", q = "3D 작업 있어요?" }
+service = { label = "서비스 디자인", q = "서비스 디자인 작업 보여 주세요." }
+ai = { label = "AI 작업물", q = "AI 작업물 보여 주세요." }
+video = { label = "영상 작업", q = "영상 작업 보여 주세요." }
+launch = { label = "출시 경험", q = "실제로 출시된 프로젝트가 있나요?" }
+leader = { label = "팀 리더 경험", q = "팀을 이끈 경험이 있나요?" }
+branding = { label = "브랜딩 경험", q = "브랜딩 프로젝트 해 본 적 있어요?" }
+tools = { label = "사용 툴", q = "주로 어떤 툴을 쓰나요?" }
+contact = { label = "연락 방법", q = "연락은 어떻게 하면 되나요?" }
+
+[msg]
+site_label = "포트폴리오 사이트"
+no_role = "역할 정보 없음"
+no_info = "포트폴리오에는 없는 정보예요. {name}에게 직접 문의해 주세요: {contact}"
+contact = "{name}에게는 이렇게 연락할 수 있어요: {contact}"
+no_data = "아직 포트폴리오 데이터가 준비되지 않았어요. 조금만 기다려 주세요!"
+launch_intro = "실제로 출시된 프로젝트예요."
+leader_intro = "{name}이 팀 리더로 참여한 프로젝트예요."
+found = "관련 프로젝트를 찾았어요."
+ai_more = "AI 작품들이 더 보고 싶다면 인스타그램에 놀러 오세요!"
+ai_more_button = "인스타그램 바로가기"
+tools = "{name}은 툴 {count}가지를 써요. 가장 많이 쓴 툴은 {top}예요. 많이 쓴 순서로 보여 드릴게요."
+tools_short = "{name}은 툴 {count}가지를 써요. 가장 많이 쓴 툴은 {top}예요."
+followup_many = "방금 보신 작품 {count}개를 하나씩 소개할게요. 더 궁금한 작품은 이름으로 물어봐 주세요!"
+think_followup = ["앞 대화를 다시 살펴보는 중…", "방금 보신 작품을 정리하는 중…"]
+overview = "{name}의 대표 프로젝트를 소개할게요."
+vague_context = "앞에서 본 작품 얘기로 이해했어요. 질문을 정확히 짚진 못했지만, 방금 보신 작품을 다시 정리해 드릴게요. 궁금한 부분(역할, 툴, 과정 등)을 말씀해 주시면 더 자세히 알려 드릴게요."
+think_vague = ["앞 대화를 다시 살펴보는 중…", "방금 이야기한 작품과 이어지는 질문인지 생각하는 중…"]
+fallback_default = "그 질문은 포트폴리오에서 찾지 못했어요."
+update_note_default = "새 작업물 업데이트 일정은 아직 정해지지 않았어요."
+months = ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"]
+date_fmt = "{y}년 {m}월 {d}일"
+dday_left = "예정일({date})까지 {days}일 남았어요!"
+dday_today = "바로 오늘이 업데이트 예정일이에요!"
+dday_past = "예정일({date})이 지났어요. 포트폴리오 사이트를 확인해 보세요."
+ampm = ["오전", "오후"]
+time = "지금은 {ampm} {hour}시 {minute}분이에요 (한국 시간) 🕒"
+weekdays = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
+today = "오늘은 {date} {weekday}이에요 📅"
+today_tail = " {name}의 작품도 구경하고 가세요!"
+stats_solo = "{name}이 혼자 한 1인 작업은 {count}개예요."
+stats_leader = "{name}이 팀 리더를 맡은 프로젝트는 {count}개예요."
+stats_launch = "실제로 출시된 프로젝트는 {count}개예요."
+stats_related = "질문하신 내용과 관련된 작품은 {count}개예요."
+stats_field = "{field} {n}개"
+stats_total = "포트폴리오에는 작품 {count}개가 있어요. 분야별로는 {detail}예요."
+etc = "기타"
+calc_zero = "0으로는 나눌 수 없어요 😅"
+calc = "{expr} = **{value}** 이에요 🧮 계산도 좋지만 {name}의 작품 얘기도 해 볼까요?"
+best_scope_context = "방금 보신 작품 중에서"
+best_scope_all = "전체 작품 중에서"
+best = "'제일 잘한 작품'은 보는 사람마다 다르고, {name}만 답할 수 있어요. 대신 {scope} 데이터로 눈에 띄는 작품을 골라 봤어요 (출시 → 팀 리더 → 영상 → 기여도 순)."
+reason_launched = "실제로 출시됨"
+reason_leader = "팀 리더로 이끎"
+reason_video = "영상까지 완성"
+reason_contrib = "기여도 {n}%"

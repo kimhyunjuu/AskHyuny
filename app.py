@@ -4,6 +4,7 @@
 색과 글꼴은 .streamlit/config.toml(어두운 보라 테마)에서 정한다.
 """
 
+import base64
 import html
 import json
 import time
@@ -284,7 +285,18 @@ body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
 
 # 첫 화면 캐릭터: 360° 회전 스프라이트 static/hyuny_spin.webp (24컷, 0번이 정면).
 # 회전 시트에서 tools/make_sprite.py로 만든다. 주소는 config.toml의 enableStaticServing으로 열린다
-MASCOT = '<div class="hyuny-sprite" role="img" aria-label="{alt}"></div>'
+MASCOT = '<div class="hyuny-sprite" role="img" aria-label="{alt}"{style}></div>'
+SPRITE_FILE = Path(__file__).parent / "static" / "hyuny_spin.webp"
+
+
+@st.cache_resource
+def sprite_style() -> str:
+    """정적 파일 주소가 꺼져 있으면(설정 바꾸기 전에 켠 서버 등) 이미지를 글 속에 직접 넣는다.
+    켜져 있으면 CSS의 app/static 주소를 그대로 쓴다 (빈 문자열)."""
+    if st.get_option("server.enableStaticServing"):
+        return ""
+    data = base64.b64encode(SPRITE_FILE.read_bytes()).decode()
+    return f' style="background-image: url(data:image/webp;base64,{data})"'
 ASSETS = Path(__file__).parent / "assets"
 # 대화 프로필 사진: Hyuny는 유령 얼굴, 사용자는 후드티 곰
 AVATAR_HYUNY = str(ASSETS / "avatar_hyuny.png")
@@ -367,6 +379,7 @@ MASCOT_JS = """<div class="hyuny-js"></div><script>
     const body = mk("hyuny-body", big);
     const el = mk("hyuny-sprite", body);
     el.setAttribute("role", "img"); el.setAttribute("aria-label", small.getAttribute("aria-label") || "Hyuny");
+    el.style.backgroundImage = getComputedStyle(small).backgroundImage;   // 작은 캐릭터와 같은 이미지 (글 속 이미지일 때도)
     const say = mk("hyuny-say", body);
     mk("hyuny-hint", big).textContent = window.__hyunyHint;
     doc.body.append(stage);
@@ -875,7 +888,7 @@ if not messages:
         with st.container(key="ask_col", gap="small"):
             with st.container(key="mascot", width="content"):
                 # 360° 회전 스프라이트 (크기는 CSS .hyuny-sprite, 보이는 각도는 MASCOT_JS가 정한다)
-                st.html(MASCOT.format(alt=html.escape(t("mascot_alt"))))
+                st.html(MASCOT.format(alt=html.escape(t("mascot_alt")), style=sprite_style()))
                 st.html(BUBBLE.format(cls="hyuny-bubble-m", text=t("bubble")))  # 휴대폰: 캐릭터 오른쪽 위 말풍선
                 # 캐릭터 클릭 → 가운데로 커지고 누를 때마다 다른 동작 (대사는 지금 언어로)
                 st.html(

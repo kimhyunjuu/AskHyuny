@@ -74,6 +74,22 @@ group = "AI"
 desc = "글로 설명하면 이미지를 만들어 주는 AI"
 
 [[tools]]
+name = "VS Code"
+abbr = "VS"
+bg = "#0065A9"
+fg = "#FFFFFF"
+group = "개발"
+desc = "기초 코딩과 웹 앱 제작에 쓰는 코드 편집기"
+
+[[tools]]
+name = "Claude Code"
+abbr = "CC"
+bg = "#D97757"
+fg = "#FFFFFF"
+group = "AI"
+desc = "AI와 대화하며 앱을 만드는 바이브 코딩 툴"
+
+[[tools]]
 name = "Suno"
 abbr = "Su"
 bg = "#000000"

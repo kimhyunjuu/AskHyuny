@@ -13,7 +13,7 @@ intro = """
 Greatness starts with a single conversation. Beyond aesthetics, toward lasting impact. Let's build the next generation, together!
 사용자 여정을 다차원적이고 몰입감 있는 디지털 경험으로 재설계하고, 상호작용을 오래 가는 브랜드 관계로 만드는 일을 한다.
 """
-skills = []
+skills = ["VS Code", "Claude Code"]  # 특정 작품에 쓴 건 아니지만 쓰는 툴 (사용자 확인, 2026-12-17)
 contact = "이메일 cccat980@gmail.com / Instagram @hun.its.ai / Behance @ohhyun / Pinterest @hyunyhi"
 site = "https://kimhyunjuu.github.io/"
 # 아직 포트폴리오에 없는 작업 안내 (사용자 확인, 2026-12-17). 최신 작업은 다른 곳에도 올라와 있지 않다.

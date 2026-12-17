@@ -102,13 +102,13 @@ STYLE = """<style>
 /* 입력창 묶음 바깥 왼쪽에 띄운다 (자리를 차지하지 않아서 입력창 폭이 줄지 않는다) */
 .st-key-ask_col { position: relative; overflow: visible; }
 .st-key-mascot {
-  position: absolute !important; left: -124px; top: 2px; width: 112px !important;
+  position: absolute !important; left: -108px; top: -12px; width: 96px !important;
   padding-top: 24px; align-items: center; z-index: 1;
 }
-.st-key-mascot img { width: 112px !important; height: auto !important; }
+.st-key-mascot img { width: 96px !important; height: auto !important; }
 /* 캐릭터 뒤 은은한 보라 빛 */
 .st-key-mascot::before {
-  content: ""; position: absolute; left: 50%; top: 60%; width: 150px; height: 150px;
+  content: ""; position: absolute; left: 50%; top: 60%; width: 130px; height: 130px;
   transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(124, 58, 237, .28) 0%, rgba(124, 58, 237, 0) 70%);
 }
@@ -463,7 +463,7 @@ if not messages:
         # (CSS position:absolute라서 입력창·칩의 폭은 그대로다)
         with st.container(key="ask_col", gap="small"):
             with st.container(key="mascot", width="content"):
-                st.image(GHOST_WAVE, width=112, alt="손을 흔드는 Hyuny")
+                st.image(GHOST_WAVE, width=96, alt="손을 흔드는 Hyuny")
             st.html('<div class="hyuny-bubble">궁금한 점을 물어보세요! <span>✦</span></div>')
             prompt = st.chat_input(
                 f"{profile['name']}에 대해 물어보세요", key="landing_input", submit_mode="disable"

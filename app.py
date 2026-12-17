@@ -800,7 +800,9 @@ if not messages:
         # (CSS position:absolute라서 입력창·칩의 폭은 그대로다)
         with st.container(key="ask_col", gap="small"):
             with st.container(key="mascot", width="content"):
-                st.image(GHOST_WAVE, width=80, alt=t("mascot_alt"))
+                # width를 숫자로 주면 Streamlit이 원본을 그 크기(80px)로 줄여서 보낸다 → 확대하면 흐려짐.
+                # "content"로 원본 해상도 그대로 받고, 화면 크기는 CSS(.st-key-mascot img)가 정한다
+                st.image(GHOST_WAVE, width="content", alt=t("mascot_alt"))
                 st.html(BUBBLE.format(cls="hyuny-bubble-m", text=t("bubble")))  # 휴대폰: 캐릭터 오른쪽 위 말풍선
                 # 캐릭터 클릭 → 가운데로 커지고 누를 때마다 다른 동작 (대사는 지금 언어로)
                 st.html(

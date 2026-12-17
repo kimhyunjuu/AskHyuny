@@ -26,6 +26,14 @@ group = "3D"
 desc = "무료 오픈소스 3D 툴. 모델링부터 렌더링까지"
 
 [[tools]]
+name = "Rhino"
+abbr = "Rh"
+bg = "#801010"
+fg = "#FFFFFF"
+group = "3D"
+desc = "정밀한 곡면 모델링에 강한 3D 툴. 제품·건축 디자인에 많이 쓴다"
+
+[[tools]]
 name = "After Effects"
 abbr = "Ae"
 bg = "#00005B"

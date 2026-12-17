@@ -203,7 +203,7 @@ def test_stats_counts_from_data():
     assert len(figma["sources"]) == 5 and "5개" in figma["answer"]
     solo = mock_ai.ask("혼자 한 작업은 몇 개?", real)
     assert len(solo["sources"]) == 7 and "7개" in solo["answer"]
-    assert "12가지" in mock_ai.ask("툴 몇 가지 써?", real)["answer"]  # 작품 툴 10 + VS Code, Claude Code
+    assert "13가지" in mock_ai.ask("툴 몇 가지 써?", real)["answer"]  # 작품 툴 10 + Rhino, VS Code, Claude Code
 
 
 def test_calculator_only_runs_numbers():

@@ -99,25 +99,41 @@ STYLE = """<style>
 }
 @keyframes hyuny-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
 @keyframes hyuny-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-.st-key-mascot { position: relative; }
+/* 캐릭터 칸(140px)만큼 줄을 왼쪽으로 당겨서, 입력창·칩은 화면 가운데에 그대로 둔다 */
+.st-key-ask_row { margin-left: -140px; width: calc(100% + 140px) !important; }
+.st-key-mascot {
+  position: relative; width: 140px !important; flex: 0 0 140px; padding-top: 24px;
+  align-items: center;
+}
+/* 캐릭터 뒤 은은한 보라 빛 */
+.st-key-mascot::before {
+  content: ""; position: absolute; left: 50%; top: 58%; width: 170px; height: 170px;
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(124, 58, 237, .28) 0%, rgba(124, 58, 237, 0) 70%);
+}
 .st-key-mascot img {
   animation: hyuny-bob 3s ease-in-out infinite; transform-origin: 50% 100%;
-  filter: drop-shadow(0 6px 14px rgba(124, 58, 237, .35)); cursor: pointer;
+  filter: drop-shadow(0 10px 18px rgba(124, 58, 237, .45)); cursor: pointer; position: relative;
 }
 .st-key-mascot:hover img { animation: hyuny-hop .6s ease-out; }
-/* 머리 위 반짝이 ✦ 두 개 (천천히 깜빡임) */
-.st-key-mascot::before, .st-key-mascot::after {
-  content: "✦"; position: absolute; color: #C4B5FD; pointer-events: none; z-index: 1;
+/* 머리 위 반짝이 ✦ (천천히 깜빡임) */
+.st-key-mascot::after {
+  content: "✦"; position: absolute; top: 0; left: 50%; margin-left: -.5rem;
+  color: #E9DFFF; font-size: 1.1rem; pointer-events: none; z-index: 1;
   animation: hyuny-twinkle 2.4s ease-in-out infinite;
 }
-.st-key-mascot::before { top: -4px; right: -2px; font-size: .9rem; }
-.st-key-mascot::after { top: 14px; left: -6px; font-size: .6rem; animation-delay: 1.2s; }
-/* 말풍선 */
+/* 말풍선: 입력창 왼쪽 선에 맞춰 위에 */
 .st-key-mascot_bubble {
-  background: #1C1630; border: 1px solid #2E2645; border-radius: 14px 14px 14px 4px;
-  padding: .35rem .8rem; animation: hyuny-fade .5s ease-out backwards .3s;
+  background: #2A2245; border: 1px solid #6D4FC2; border-radius: 12px;
+  padding: .45rem .9rem; margin-top: 14px; animation: hyuny-fade .5s ease-out backwards .3s;
 }
-.st-key-mascot_bubble p { color: #ECE8F7; font-size: .85rem; margin: 0; white-space: nowrap; }
+.st-key-mascot_bubble p { color: #ECE8F7; font-size: .95rem; margin: 0; white-space: nowrap; }
+/* 좁은 화면에서는 당기지 않고 캐릭터를 작게 */
+@media (max-width: 1100px) {
+  .st-key-ask_row { margin-left: 0; width: 100% !important; }
+  .st-key-mascot { width: 90px !important; flex-basis: 90px; }
+  .st-key-mascot img { width: 80px !important; }
+}
 /* 고민 중: 좌우로 흔들흔들 */
 .st-key-thinking_ghost img { animation: hyuny-sway 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
 @media (prefers-reduced-motion: reduce) {
@@ -445,19 +461,20 @@ if not messages:
                     with st.container(key="hero_note", width="content"):
                         st.markdown(f":material/schedule: {note}", text_alignment="center")
         st.space("medium")
-        # Hyuny 캐릭터(말풍선 + 둥실둥실) | 입력창
-        with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
-            with st.container(width="content", gap="xsmall"):
+        # Hyuny 캐릭터 | (말풍선, 입력창, 추천 칩). 캐릭터는 입력창 바깥 왼쪽에 걸쳐 있고
+        # (CSS로 줄을 왼쪽으로 당김) 입력창·칩은 가운데 그대로 둔다.
+        with st.container(key="ask_row", horizontal=True, vertical_alignment="top", gap=None):
+            with st.container(key="mascot", width="content"):
+                st.image(GHOST_WAVE, width=120, alt="손을 흔드는 Hyuny")
+            with st.container(gap="small"):
                 with st.container(key="mascot_bubble", width="content"):
                     st.markdown("궁금한 점을 물어보세요! ✦")
-                with st.container(key="mascot", width="content"):
-                    st.image(GHOST_WAVE, width=72, alt="손을 흔드는 Hyuny")
-            prompt = st.chat_input(
-                f"{profile['name']}에 대해 물어보세요", key="landing_input", submit_mode="disable"
-            )
-        # 칩이 많아도 잘리지 않게 폭을 꽉 채우고 줄바꿈한다 (가운데 정렬은 CSS)
-        with st.container(key="chips"):
-            picked = suggestion_pills(list(SUGGESTIONS), "suggest_start", width="stretch")
+                prompt = st.chat_input(
+                    f"{profile['name']}에 대해 물어보세요", key="landing_input", submit_mode="disable"
+                )
+                # 칩이 많아도 잘리지 않게 폭을 꽉 채우고 줄바꿈한다
+                with st.container(key="chips"):
+                    picked = suggestion_pills(list(SUGGESTIONS), "suggest_start", width="stretch")
     if picked and not prompt:
         prompt = SUGGESTIONS[picked]
     if prompt:

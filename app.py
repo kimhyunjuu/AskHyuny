@@ -4,6 +4,7 @@
 색과 글꼴은 .streamlit/config.toml(어두운 보라 테마)에서 정한다.
 """
 
+import json
 import time
 import uuid
 from collections.abc import Iterator
@@ -150,6 +151,77 @@ STYLE = """<style>
 .hyuny-bubble span { color: #A78BFA; }
 /* 휴대폰용 말풍선(캐릭터 오른쪽 위)은 평소엔 숨긴다 */
 .st-key-mascot [data-testid="stElementContainer"]:has(.hyuny-bubble-m) { display: none; }
+/* 이미지 기본 전체화면 버튼은 숨긴다 (대신 캐릭터를 누르면 가운데로 커진다) */
+.st-key-mascot [data-testid="stElementToolbar"] { display: none !important; }
+.st-key-mascot [data-testid="stElementContainer"]:has(.hyuny-js) { display: none !important; }
+
+/* ---------- 캐릭터 확대 무대 (MASCOT_JS가 만든다) ---------- */
+/* 뒤 화면을 어둡게 가리지 않는 투명한 판: 바깥을 누르면 닫힌다 */
+.hyuny-stage { position: fixed; inset: 0; z-index: 1000000; cursor: zoom-out; }
+.hyuny-big { position: absolute; will-change: transform; }
+.hyuny-big-glow {
+  position: absolute; left: 50%; top: 55%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(124, 58, 237, .38) 0%, rgba(124, 58, 237, 0) 68%);
+  animation: hyuny-pulse 2.4s ease-in-out infinite;
+}
+.hyuny-big-bob { animation: hyuny-bigbob 3s ease-in-out infinite; }
+.hyuny-big img {
+  display: block; width: 100%; height: auto; cursor: pointer; position: relative;
+  transform-origin: 50% 90%; filter: drop-shadow(0 18px 32px rgba(124, 58, 237, .55));
+  -webkit-user-drag: none; user-select: none;
+}
+/* 누를 때마다 바뀌는 동작 */
+.hyuny-big img.act-hop { animation: hyuny-bighop .7s ease-out; }
+.hyuny-big img.act-spin { animation: hyuny-spinY .8s ease-in-out; }
+.hyuny-big img.act-jelly { animation: hyuny-jelly .7s ease-out; }
+.hyuny-big img.act-wiggle { animation: hyuny-wiggle .6s ease-in-out; }
+.hyuny-big img.act-flip { animation: hyuny-flip .9s ease-in-out; }
+.hyuny-big img.act-dizzy { animation: hyuny-dizzy 1s ease-in-out; }
+/* 캐릭터 머리 위 말풍선 */
+.hyuny-say {
+  position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 0); margin-bottom: 6px;
+  background: #2A2245; border: 1px solid #6D4FC2; border-radius: 12px; padding: .45rem .95rem;
+  color: #ECE8F7; font-size: 1rem; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 0 18px rgba(124, 58, 237, .3); opacity: 0; transition: opacity .2s, transform .2s;
+}
+.hyuny-say.on { opacity: 1; transform: translate(-50%, -6px); }
+.hyuny-hint {
+  position: absolute; left: 50%; top: calc(100% + 1.4rem); transform: translateX(-50%); color: #B5ADCC;
+  font-size: .8rem; white-space: nowrap; pointer-events: none; animation: hyuny-fade .4s ease-out backwards .5s;
+  background: rgba(18, 14, 30, .85); border-radius: 999px; padding: .25rem .8rem;
+}
+/* 확대된 동안 원래 자리의 빛·반짝이는 숨긴다 */
+.st-key-mascot.hyuny-away::before, .st-key-mascot.hyuny-away::after { visibility: hidden; }
+.hyuny-spark { position: absolute; left: 50%; top: 50%; pointer-events: none; font-size: 1.2rem; color: #E9DFFF; }
+@keyframes hyuny-bigbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes hyuny-pulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes hyuny-bighop {
+  0% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(6px) scale(1.15, .85); }
+  50% { transform: translateY(-70px) scale(.92, 1.1); }
+  75% { transform: translateY(0) scale(1.08, .92); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes hyuny-spinY { 0% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
+@keyframes hyuny-jelly {
+  0% { transform: scale(1, 1); } 30% { transform: scale(1.25, .75); } 45% { transform: scale(.8, 1.2); }
+  60% { transform: scale(1.12, .88); } 75% { transform: scale(.95, 1.05); } 100% { transform: scale(1, 1); }
+}
+@keyframes hyuny-wiggle {
+  0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); }
+  60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); }
+}
+@keyframes hyuny-flip {
+  0% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-80px) rotate(180deg); }
+  80% { transform: translateY(0) rotate(360deg); } 90% { transform: scale(1.1, .9) rotate(360deg); }
+  100% { transform: scale(1, 1) rotate(360deg); }
+}
+@keyframes hyuny-dizzy {
+  0%, 100% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-18px) rotate(-10deg); }
+  40% { transform: translateX(18px) rotate(10deg); } 60% { transform: translateX(-10px) rotate(-6deg); }
+  80% { transform: translateX(8px) rotate(4deg); }
+}
 
 /* 사이드바를 접었을 때만 보이는 떠 있는 버튼: 새 대화(위 왼쪽), 1:1 문의(아래 왼쪽) */
 .st-key-fab_new, .st-key-fab_inquiry { display: none !important; }
@@ -227,7 +299,7 @@ body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
 
 @media (prefers-reduced-motion: reduce) {
   .st-key-mascot img, .st-key-mascot:hover img, .st-key-mascot::before, .st-key-mascot::after,
-  .hyuny-bubble { animation: none; }
+  .hyuny-bubble, .hyuny-big-bob, .hyuny-big-glow, .hyuny-big img, .hyuny-hint { animation: none !important; }
   /* 회전 없이 은은한 보라 테두리 빛만 */
   .stChatMessage:has(.st-key-thinking) > [data-testid="stChatMessageAvatarImage"] {
     animation: none;
@@ -248,6 +320,120 @@ SITE_LOCKED = True
 
 # 첫 화면 말풍선 (cls로 데스크톱용/휴대폰용을 나눈다)
 BUBBLE = '<div class="hyuny-bubble {cls}">{text} <span>✦</span></div>'
+
+# 캐릭터를 누르면: 작은 캐릭터 자리에서 화면 가운데로 커지며 튀어나온다 (뒤 화면은 가리지 않음).
+# 큰 캐릭터를 누를 때마다 다른 동작 + 반짝이 + 말풍선. 바깥을 누르거나 Esc면 제자리로 돌아간다.
+# 클릭 처리는 document 한 곳에 한 번만 건다 (화면이 다시 그려져도 중복 없음). 대사는 매번 그 언어로 갱신.
+# 주의: 이 스크립트에는 꺾쇠(작다 기호)를 쓰지 않는다 (HTML 안전 검사에 걸리지 않게)
+MASCOT_JS = """<div class="hyuny-js"></div><script>
+(() => {
+  window.__hyunyLines = __LINES__;
+  window.__hyunyHint = __HINT__;
+  if (window.__hyunyBound) return;
+  window.__hyunyBound = true;
+  const doc = window.parent && window.parent.document ? window.parent.document : document;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ACTS = ["act-hop", "act-spin", "act-jelly", "act-wiggle", "act-flip", "act-dizzy"];
+  const SPARKS = ["✦", "★", "♥", "✧", "✨"];
+  let stage = null, small = null, lastAct = "", lastLine = -1, sayTimer = 0;
+  const pick = (n, last) => { let i = Math.floor(Math.random() * n); if (n > 1 && i === last) i = (i + 1) % n; return i; };
+
+  // 작은 캐릭터 자리 → 가운데 큰 자리로 옮길 때의 변환값
+  function fromSmall(big) {
+    const r = small.getBoundingClientRect(), b = big.getBoundingClientRect();
+    const dx = (r.left + r.width / 2) - (b.left + b.width / 2);
+    const dy = (r.top + r.height / 2) - (b.top + b.height / 2);
+    return "translate(" + dx + "px," + dy + "px) scale(" + (r.width / b.width) + ")";
+  }
+
+  function open(img) {
+    if (stage) return;
+    small = img;
+    const W = Math.min(300, window.innerWidth * 0.62);
+    const H = W * (img.naturalHeight / img.naturalWidth || 1);
+    stage = doc.createElement("div"); stage.className = "hyuny-stage";
+    const big = doc.createElement("div"); big.className = "hyuny-big";
+    big.style.width = W + "px";
+    big.style.left = (window.innerWidth - W) / 2 + "px";
+    big.style.top = (window.innerHeight - H) / 2 + "px";
+    const glow = doc.createElement("div"); glow.className = "hyuny-big-glow";
+    const bob = doc.createElement("div"); bob.className = "hyuny-big-bob";
+    const face = doc.createElement("img"); face.src = img.src; face.alt = img.alt; face.draggable = false;
+    const say = doc.createElement("div"); say.className = "hyuny-say";
+    const hint = doc.createElement("div"); hint.className = "hyuny-hint"; hint.textContent = window.__hyunyHint;
+    bob.append(face, say); big.append(glow, bob, hint); stage.append(big); doc.body.append(stage);
+    img.style.visibility = "hidden";
+    const home = img.closest(".st-key-mascot");
+    if (home) home.classList.add("hyuny-away");
+    // 작은 자리에서 출발해 통통 튀며 가운데로
+    big.style.transform = fromSmall(big);
+    big.getBoundingClientRect();
+    big.style.transition = reduce ? "none" : "transform .6s cubic-bezier(.34,1.56,.64,1)";
+    big.style.transform = "none";
+    setTimeout(() => talk(say), reduce ? 0 : 450);
+    face.addEventListener("click", (e) => { e.stopPropagation(); play(face, say, bob); });
+    stage.addEventListener("click", close);
+  }
+
+  function close() {
+    if (!stage) return;
+    const s = stage, big = s.querySelector(".hyuny-big"), back = small;
+    stage = null;
+    s.querySelector(".hyuny-hint").remove();
+    const done = () => {
+      s.remove(); back.style.visibility = "";
+      const home = back.closest(".st-key-mascot");
+      if (home) home.classList.remove("hyuny-away");
+    };
+    if (reduce || !back.isConnected) return done();
+    big.style.transition = "transform .4s cubic-bezier(.5,0,.75,0)";
+    big.style.transform = fromSmall(big);
+    setTimeout(done, 400);
+  }
+
+  // 큰 캐릭터를 눌렀을 때: 매번 다른 동작 + 반짝이 + 말풍선
+  function play(face, say, bob) {
+    const act = ACTS[pick(ACTS.length, ACTS.indexOf(lastAct))];
+    lastAct = act;
+    ACTS.forEach((a) => face.classList.remove(a));
+    face.getBoundingClientRect();
+    face.classList.add(act);
+    burst(bob);
+    talk(say);
+  }
+
+  function talk(say) {
+    const lines = window.__hyunyLines || [];
+    if (!lines.length) return;
+    lastLine = pick(lines.length, lastLine);
+    say.textContent = lines[lastLine];
+    say.classList.add("on");
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(() => say.classList.remove("on"), 3200);
+  }
+
+  function burst(host) {
+    if (reduce) return;
+    for (let i = 0; i !== 10; i++) {
+      const s = doc.createElement("span"); s.className = "hyuny-spark";
+      s.textContent = SPARKS[i % SPARKS.length];
+      s.style.color = ["#E9DFFF", "#A78BFA", "#F0ABFC", "#C4B5FD"][i % 4];
+      host.append(s);
+      const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.5, dist = 90 + Math.random() * 70;
+      s.animate([
+        { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
+        { transform: "translate(calc(-50% + " + Math.cos(ang) * dist + "px), calc(-50% + " + Math.sin(ang) * dist + "px)) scale(1.1) rotate(" + (Math.random() * 180) + "deg)", opacity: 0 }
+      ], { duration: 700 + Math.random() * 300, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = () => s.remove();
+    }
+  }
+
+  doc.addEventListener("click", (e) => {
+    const img = e.target.closest && e.target.closest(".st-key-mascot img");
+    if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+  }, true);
+  doc.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+})();
+</script>"""
 
 st.set_page_config(page_title="Ask Hyuny", page_icon=":material/forum:")
 
@@ -616,6 +802,13 @@ if not messages:
             with st.container(key="mascot", width="content"):
                 st.image(GHOST_WAVE, width=80, alt=t("mascot_alt"))
                 st.html(BUBBLE.format(cls="hyuny-bubble-m", text=t("bubble")))  # 휴대폰: 캐릭터 오른쪽 위 말풍선
+                # 캐릭터 클릭 → 가운데로 커지고 누를 때마다 다른 동작 (대사는 지금 언어로)
+                st.html(
+                    MASCOT_JS.replace("__LINES__", json.dumps(t("mascot_lines"), ensure_ascii=False)).replace(
+                        "__HINT__", json.dumps(t("mascot_hint"), ensure_ascii=False)
+                    ),
+                    unsafe_allow_javascript=True,
+                )
             st.html(BUBBLE.format(cls="hyuny-bubble-d", text=t("bubble")))  # 데스크톱·태블릿: 입력창 위 말풍선
             prompt = st.chat_input(
                 t("placeholder", name=profile["name"]), key="landing_input", submit_mode="disable"

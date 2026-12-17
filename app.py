@@ -145,7 +145,9 @@ STYLE = """<style>
 }
 /* 생각 중(st.status 실행 중)일 때만: 아바타 테두리에 보라색 호가 천천히 돌고 은은하게 빛난다.
    --hyuny-ring 각도만 돌려서 유령 그림은 그대로 둔다 */
-@property --hyuny-ring { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* 꺾쇠(angle 타입 표기)를 그대로 쓰면 st.html의 HTML 안전 검사가 style 태그 전체를 지운다
+   → CSS 문자 코드 \\3c, \\3e 로 적는다. 이 CSS 안에는 꺾쇠 뒤에 글자를 붙여 쓰지 말 것 */
+@property --hyuny-ring { syntax: "\\3c angle\\3e"; inherits: false; initial-value: 0deg; }
 @keyframes hyuny-spin { to { --hyuny-ring: 360deg; } }
 .stChatMessage:has(.st-key-thinking) > [data-testid="stChatMessageAvatarImage"] {
   background:

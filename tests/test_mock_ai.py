@@ -93,7 +93,9 @@ def test_sources_match_projects_in_answer():
     projects = backend.filled_projects(real)
     for q in ["대표 프로젝트 소개해 주세요", "Figma 쓴 작업은?", "3D 작업 있어요?", "팀을 이끈 경험이 있나요?"]:
         result = mock_ai.ask(q, real)
-        in_answer = [pid for pid, p in projects.items() if f"**{p['title']}**" in result["answer"]]
+        # 본문에 나온 순서대로 (대표 작품이 맨 앞으로 오는 경우도 있어서 파일 순서가 아니라 본문 순서로 비교)
+        pos = {pid: result["answer"].find(f"**{p['title']}**") for pid, p in projects.items()}
+        in_answer = sorted((pid for pid, at in pos.items() if at >= 0), key=pos.get)
         assert result["sources"] == in_answer, q
 
 
@@ -104,7 +106,8 @@ def test_suggestion_questions_on_real_portfolio():
         "브랜딩 프로젝트 해 본 적 있어요?": ["P5", "P7", "P12"],
         "서비스 디자인 작업 보여 주세요.": ["P8", "P9", "P11", "P13", "P14"],
         "UI/UX 작업 보여 주세요.": ["P8", "P9", "P11", "P13", "P14"],
-        "3D 작업 있어요?": ["P2", "P3", "P4", "P6", "P1"],  # 신발(P1)은 맨 끝
+        # Seasonal Space(P4)가 맨 앞 (사용자 요청), 신발(P1)은 맨 끝
+        "3D 작업 있어요?": ["P4", "P2", "P3", "P6", "P1"],
         "AI 작업물 보여 주세요.": ["P7", "P10"],
         # 분야에 '영상'이 없어도 Motion, Anamorphic, After Effects 작업까지 찾는다
         "영상 작업 보여 주세요.": ["P2", "P3", "P4", "P7", "P10", "P1"],

@@ -138,6 +138,10 @@ TOPICS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
      ("그래픽", "graphic", "visual")),  # Illustrator는 UI 작업에도 써서 넣지 않는다
 ]
 
+# 주제별로 맨 앞에 보여 줄 대표 작품 {TOPICS 오른쪽 연관어의 첫 단어: 작품 id}.
+# 나머지는 portfolio.toml 순서 그대로. (3D는 Seasonal Space가 첫 번째: 사용자 요청 2026-12-17)
+TOPIC_LEAD: dict[str, str] = {"3d": "P4"}
+
 
 def _text(project: dict[str, Any]) -> str:
     """연관어를 찾아볼 프로젝트 글: 제목, 분야(한국어 원본 포함), 툴을 소문자로 이어 붙인다."""
@@ -160,6 +164,12 @@ def find_projects(question: str, projects: dict[str, dict[str, Any]]) -> list[di
         topical = any(w in _text(p) for words in related for w in words)
         if direct or topical:
             found.append(p)
+    # 물어본 주제에 대표 작품이 정해져 있으면 그 작품을 맨 앞으로
+    for words in related:
+        lead = TOPIC_LEAD.get(words[0])
+        hit = [p for p in found if p.get("id") == lead]
+        if hit:
+            found = hit + [p for p in found if p.get("id") != lead]
     return found
 
 

@@ -1,3 +1,7 @@
+# static/ 폴더 파일을 app/static/<파일> 주소로 내보낸다 (캐릭터 360° 회전 이미지)
+[server]
+enableStaticServing = true
+
 # Ask Hyuny 테마: 어두운 보라 톤 + 보라 포인트
 [theme]
 base = "dark"

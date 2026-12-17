@@ -1,9 +1,10 @@
-﻿"""화면: Ask Hyuny 챗봇 UI.
+"""화면: Ask Hyuny 챗봇 UI.
 
 데이터 처리는 backend.py, AI 응답은 mock_ai.ask()가 맡는다. 이 파일은 화면만 그린다.
 색과 글꼴은 .streamlit/config.toml(어두운 보라 테마)에서 정한다.
 """
 
+import html
 import json
 import time
 import uuid
@@ -118,18 +119,22 @@ STYLE = """<style>
   position: absolute !important; left: -92px; top: 58px; width: 80px !important;
   padding-top: 24px; align-items: center; z-index: 1;
 }
-.st-key-mascot img { width: 80px !important; height: auto !important; }
+/* 캐릭터 = 360° 회전 스프라이트(24컷 가로 한 줄). 보이는 컷은 MASCOT_JS가 background-position으로 고른다 */
+.hyuny-sprite {
+  width: 80px; aspect-ratio: 312 / 360; background: url(app/static/hyuny_spin.webp) 0 0 / 2400% 100% no-repeat;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
 /* 캐릭터 뒤 은은한 보라 빛 */
 .st-key-mascot::before {
   content: ""; position: absolute; left: 50%; top: 60%; width: 110px; height: 110px;
   transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(124, 58, 237, .28) 0%, rgba(124, 58, 237, 0) 70%);
 }
-.st-key-mascot img {
+.st-key-mascot .hyuny-sprite {
   animation: hyuny-bob 3s ease-in-out infinite; transform-origin: 50% 100%;
   filter: drop-shadow(0 10px 18px rgba(124, 58, 237, .45)); cursor: pointer; position: relative;
 }
-.st-key-mascot:hover img { animation: hyuny-hop .6s ease-out; }
+.st-key-mascot:hover .hyuny-sprite { animation: hyuny-hop .6s ease-out; }
 /* 머리 위 반짝이 ✦ (천천히 깜빡임) */
 .st-key-mascot::after {
   content: "✦"; position: absolute; top: 0; left: 50%; margin-left: -.5rem;
@@ -151,8 +156,6 @@ STYLE = """<style>
 .hyuny-bubble span { color: #A78BFA; }
 /* 휴대폰용 말풍선(캐릭터 오른쪽 위)은 평소엔 숨긴다 */
 .st-key-mascot [data-testid="stElementContainer"]:has(.hyuny-bubble-m) { display: none; }
-/* 이미지 기본 전체화면 버튼은 숨긴다 (대신 캐릭터를 누르면 가운데로 커진다) */
-.st-key-mascot [data-testid="stElementToolbar"] { display: none !important; }
 .st-key-mascot [data-testid="stElementContainer"]:has(.hyuny-js) { display: none !important; }
 
 /* ---------- 캐릭터 확대 무대 (MASCOT_JS가 만든다) ---------- */
@@ -160,24 +163,22 @@ STYLE = """<style>
 .hyuny-stage { position: fixed; inset: 0; z-index: 1000000; cursor: zoom-out; }
 .hyuny-big { position: absolute; will-change: transform; }
 .hyuny-big-glow {
-  position: absolute; left: 50%; top: 55%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 52%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%);
   border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(124, 58, 237, .38) 0%, rgba(124, 58, 237, 0) 68%);
   animation: hyuny-pulse 2.4s ease-in-out infinite;
 }
-.hyuny-big-bob { animation: hyuny-bigbob 3s ease-in-out infinite; }
-.hyuny-big img {
-  display: block; width: 100%; height: auto; cursor: pointer; position: relative;
-  transform-origin: 50% 90%; filter: drop-shadow(0 18px 32px rgba(124, 58, 237, .55));
-  -webkit-user-drag: none; user-select: none;
+/* 바닥 그림자: 높이 뜨면 작고 옅어진다 (JS) */
+.hyuny-big-shadow {
+  position: absolute; left: 20%; width: 60%; bottom: -5%; height: 9%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(8, 5, 16, .75), rgba(8, 5, 16, 0));
 }
-/* 누를 때마다 바뀌는 동작 */
-.hyuny-big img.act-hop { animation: hyuny-bighop .7s ease-out; }
-.hyuny-big img.act-spin { animation: hyuny-spinY .8s ease-in-out; }
-.hyuny-big img.act-jelly { animation: hyuny-jelly .7s ease-out; }
-.hyuny-big img.act-wiggle { animation: hyuny-wiggle .6s ease-in-out; }
-.hyuny-big img.act-flip { animation: hyuny-flip .9s ease-in-out; }
-.hyuny-big img.act-dizzy { animation: hyuny-dizzy 1s ease-in-out; }
+/* 몸: 점프·찌그러짐·기울기를 JS 물리로 움직인다. 발밑을 기준으로 */
+.hyuny-body { position: relative; transform-origin: 50% 100%; will-change: transform; }
+.hyuny-big .hyuny-sprite {
+  width: 100%; cursor: grab; filter: drop-shadow(0 18px 32px rgba(124, 58, 237, .5));
+}
+.hyuny-big .hyuny-sprite.grabbing { cursor: grabbing; }
 /* 캐릭터 머리 위 말풍선 */
 .hyuny-say {
   position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 0); margin-bottom: 6px;
@@ -187,41 +188,14 @@ STYLE = """<style>
 }
 .hyuny-say.on { opacity: 1; transform: translate(-50%, -6px); }
 .hyuny-hint {
-  position: absolute; left: 50%; top: calc(100% + 1.4rem); transform: translateX(-50%); color: #B5ADCC;
+  position: absolute; left: 50%; top: calc(100% + 1.6rem); transform: translateX(-50%); color: #B5ADCC;
   font-size: .8rem; white-space: nowrap; pointer-events: none; animation: hyuny-fade .4s ease-out backwards .5s;
   background: rgba(18, 14, 30, .85); border-radius: 999px; padding: .25rem .8rem;
 }
 /* 확대된 동안 원래 자리의 빛·반짝이는 숨긴다 */
 .st-key-mascot.hyuny-away::before, .st-key-mascot.hyuny-away::after { visibility: hidden; }
 .hyuny-spark { position: absolute; left: 50%; top: 50%; pointer-events: none; font-size: 1.2rem; color: #E9DFFF; }
-@keyframes hyuny-bigbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 @keyframes hyuny-pulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
-@keyframes hyuny-bighop {
-  0% { transform: translateY(0) scale(1, 1); }
-  20% { transform: translateY(6px) scale(1.15, .85); }
-  50% { transform: translateY(-70px) scale(.92, 1.1); }
-  75% { transform: translateY(0) scale(1.08, .92); }
-  100% { transform: translateY(0) scale(1, 1); }
-}
-@keyframes hyuny-spinY { 0% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
-@keyframes hyuny-jelly {
-  0% { transform: scale(1, 1); } 30% { transform: scale(1.25, .75); } 45% { transform: scale(.8, 1.2); }
-  60% { transform: scale(1.12, .88); } 75% { transform: scale(.95, 1.05); } 100% { transform: scale(1, 1); }
-}
-@keyframes hyuny-wiggle {
-  0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); }
-  60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); }
-}
-@keyframes hyuny-flip {
-  0% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-80px) rotate(180deg); }
-  80% { transform: translateY(0) rotate(360deg); } 90% { transform: scale(1.1, .9) rotate(360deg); }
-  100% { transform: scale(1, 1) rotate(360deg); }
-}
-@keyframes hyuny-dizzy {
-  0%, 100% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-18px) rotate(-10deg); }
-  40% { transform: translateX(18px) rotate(10deg); } 60% { transform: translateX(-10px) rotate(-6deg); }
-  80% { transform: translateX(8px) rotate(4deg); }
-}
 
 /* 사이드바를 접었을 때만 보이는 떠 있는 버튼: 새 대화(위 왼쪽), 1:1 문의(아래 왼쪽) */
 .st-key-fab_new, .st-key-fab_inquiry { display: none !important; }
@@ -259,7 +233,7 @@ body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
   .st-key-mascot {
     position: relative !important; left: auto; top: auto; width: 124px !important; margin: 44px 0 0;
   }
-  .st-key-mascot img { width: 124px !important; }
+  .st-key-mascot .hyuny-sprite { width: 124px; }
   .st-key-mascot::before { width: 170px; height: 170px; }
   .st-key-mascot::after { font-size: 1.3rem; margin-left: -.65rem; }
   .st-key-hero h1 { font-size: 3rem; }
@@ -298,8 +272,8 @@ body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .st-key-mascot img, .st-key-mascot:hover img, .st-key-mascot::before, .st-key-mascot::after,
-  .hyuny-bubble, .hyuny-big-bob, .hyuny-big-glow, .hyuny-big img, .hyuny-hint { animation: none !important; }
+  .st-key-mascot .hyuny-sprite, .st-key-mascot:hover .hyuny-sprite, .st-key-mascot::before, .st-key-mascot::after,
+  .hyuny-bubble, .hyuny-big-glow, .hyuny-hint { animation: none !important; }
   /* 회전 없이 은은한 보라 테두리 빛만 */
   .stChatMessage:has(.st-key-thinking) > [data-testid="stChatMessageAvatarImage"] {
     animation: none;
@@ -308,9 +282,10 @@ body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
 }
 </style>"""
 
-# 캐릭터 이미지 (배경을 지운 PNG). 첫 화면은 손 흔드는 Hyuny
+# 첫 화면 캐릭터: 360° 회전 스프라이트 static/hyuny_spin.webp (24컷, 0번이 정면).
+# 회전 시트에서 tools/make_sprite.py로 만든다. 주소는 config.toml의 enableStaticServing으로 열린다
+MASCOT = '<div class="hyuny-sprite" role="img" aria-label="{alt}"></div>'
 ASSETS = Path(__file__).parent / "assets"
-GHOST_WAVE = str(ASSETS / "hyuny_wave.png")
 # 대화 프로필 사진: Hyuny는 유령 얼굴, 사용자는 후드티 곰
 AVATAR_HYUNY = str(ASSETS / "avatar_hyuny.png")
 AVATAR_USER = str(ASSETS / "avatar_user.png")
@@ -321,9 +296,12 @@ SITE_LOCKED = True
 # 첫 화면 말풍선 (cls로 데스크톱용/휴대폰용을 나눈다)
 BUBBLE = '<div class="hyuny-bubble {cls}">{text} <span>✦</span></div>'
 
-# 캐릭터를 누르면: 작은 캐릭터 자리에서 화면 가운데로 커지며 튀어나온다 (뒤 화면은 가리지 않음).
-# 큰 캐릭터를 누를 때마다 다른 동작 + 반짝이 + 말풍선. 바깥을 누르거나 Esc면 제자리로 돌아간다.
-# 클릭 처리는 document 한 곳에 한 번만 건다 (화면이 다시 그려져도 중복 없음). 대사는 매번 그 언어로 갱신.
+# 캐릭터 움직임 (st.html 스크립트, 한 번만 연결되고 화면이 다시 그려져도 중복 없음. 대사는 매번 그 언어로 갱신)
+# - 작은 캐릭터: 마우스 쪽으로 고개를 돌린다(360° 스프라이트 컷을 바꿈). 마우스가 없으면 가끔 두리번
+# - 누르면: 제자리에서 화면 가운데로 커지며 나온다 (뒤 화면은 가리지 않음). 바깥·Esc로 돌아간다
+# - 큰 캐릭터: 좌우로 끌면 돌아가고 놓으면 관성으로 돌다 멈춘다. 가만히 두면 다시 사용자 쪽을 본다
+# - 탭하면: 빙글 돌기·점프·두 번 점프·흔들기·부끄러워 돌아서기·말랑 눌림 중 하나 + 반짝이 + 말풍선
+# - 점프는 중력, 착지 찌그러짐·기울기는 스프링으로 계산해서 자연스럽게 출렁인다. 바닥 그림자는 높이에 따라
 # 주의: 이 스크립트에는 꺾쇠(작다 기호)를 쓰지 않는다 (HTML 안전 검사에 걸리지 않게)
 MASCOT_JS = """<div class="hyuny-js"></div><script>
 (() => {
@@ -331,94 +309,155 @@ MASCOT_JS = """<div class="hyuny-js"></div><script>
   window.__hyunyHint = __HINT__;
   if (window.__hyunyBound) return;
   window.__hyunyBound = true;
-  const doc = window.parent && window.parent.document ? window.parent.document : document;
+  const doc = document;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ACTS = ["act-hop", "act-spin", "act-jelly", "act-wiggle", "act-flip", "act-dizzy"];
+  const N = 24;            // 스프라이트 컷 수 (0 = 정면, 한 컷 = 15도)
+  const PX = 9;            // 드래그 9px마다 한 컷
   const SPARKS = ["✦", "★", "♥", "✧", "✨"];
-  let stage = null, small = null, lastAct = "", lastLine = -1, sayTimer = 0;
+  const ACTS = ["spin", "hop", "double", "wiggle", "shy", "squish"];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const wrap = (a) => ((Math.round(a) % N) + N) % N;
+  const show = (el, a) => { el.style.backgroundPosition = (wrap(a) * 100 / (N - 1)) + "% 0"; };
+  // 목표 각도를 지금 각도에서 가장 가까운 바퀴로 맞춘다 (한 바퀴 빙 돌아가지 않게)
+  const near = (t, a) => t + N * Math.round((a - t) / N);
   const pick = (n, last) => { let i = Math.floor(Math.random() * n); if (n > 1 && i === last) i = (i + 1) % n; return i; };
 
-  // 작은 캐릭터 자리 → 가운데 큰 자리로 옮길 때의 변환값
-  function fromSmall(big) {
+  // 마우스 위치 (마우스가 없는 휴대폰이면 null)
+  let mx = null, lastMove = 0;
+  doc.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse") { mx = e.clientX; lastMove = performance.now(); }
+  }, { passive: true });
+  // 캐릭터 중심보다 마우스가 왼쪽이면 + (캐릭터가 왼쪽을 봄), 오른쪽이면 -. 최대 5컷(75도)
+  const look = (rect, range) => mx === null ? 0 : clamp((rect.left + rect.width / 2 - mx) / range, -1, 1) * 5;
+
+  // ---------- 작은 캐릭터 ----------
+  let sa = 0, glance = 0, nextGlance = 0;
+  function tickSmall(now) {
+    const el = doc.querySelector(".st-key-mascot .hyuny-sprite");
+    if (!el || B) return;
+    if (now - lastMove > 4000) {   // 마우스가 멈춰 있으면 가끔 두리번
+      if (now > nextGlance) { glance = Math.random() > 0.45 ? 0 : (Math.random() * 6 - 3); nextGlance = now + 2200 + Math.random() * 3000; }
+    } else glance = look(el.getBoundingClientRect(), 420);
+    sa += (near(glance, sa) - sa) * (reduce ? 1 : 0.07);
+    show(el, sa);
+  }
+
+  // ---------- 큰 캐릭터 ----------
+  let B = null, lastAct = -1, lastLine = -1, sayTimer = 0;
+
+  // 작은 캐릭터 자리 → 가운데 큰 자리로 옮길 때의 변환값 (FLIP)
+  function fromSmall(big, small) {
     const r = small.getBoundingClientRect(), b = big.getBoundingClientRect();
     const dx = (r.left + r.width / 2) - (b.left + b.width / 2);
     const dy = (r.top + r.height / 2) - (b.top + b.height / 2);
     return "translate(" + dx + "px," + dy + "px) scale(" + (r.width / b.width) + ")";
   }
+  const mk = (cls, parent) => { const d = doc.createElement("div"); d.className = cls; if (parent) parent.append(d); return d; };
 
-  function open(img) {
-    if (stage) return;
-    small = img;
-    const W = Math.min(300, window.innerWidth * 0.62);
-    const H = W * (img.naturalHeight / img.naturalWidth || 1);
-    stage = doc.createElement("div"); stage.className = "hyuny-stage";
-    const big = doc.createElement("div"); big.className = "hyuny-big";
+  function open(small) {
+    if (B) return;
+    const W = Math.min(300, window.innerWidth * 0.62), H = W * 360 / 312;
+    const stage = mk("hyuny-stage");
+    const big = mk("hyuny-big", stage);
     big.style.width = W + "px";
     big.style.left = (window.innerWidth - W) / 2 + "px";
-    big.style.top = (window.innerHeight - H) / 2 + "px";
-    const glow = doc.createElement("div"); glow.className = "hyuny-big-glow";
-    const bob = doc.createElement("div"); bob.className = "hyuny-big-bob";
-    const face = doc.createElement("img"); face.src = img.src; face.alt = img.alt; face.draggable = false;
-    const say = doc.createElement("div"); say.className = "hyuny-say";
-    const hint = doc.createElement("div"); hint.className = "hyuny-hint"; hint.textContent = window.__hyunyHint;
-    bob.append(face, say); big.append(glow, bob, hint); stage.append(big); doc.body.append(stage);
-    img.style.visibility = "hidden";
-    const home = img.closest(".st-key-mascot");
+    big.style.top = (window.innerHeight - H) / 2 - 10 + "px";
+    mk("hyuny-big-glow", big);
+    const shadow = mk("hyuny-big-shadow", big);
+    const body = mk("hyuny-body", big);
+    const el = mk("hyuny-sprite", body);
+    el.setAttribute("role", "img"); el.setAttribute("aria-label", small.getAttribute("aria-label") || "Hyuny");
+    const say = mk("hyuny-say", body);
+    mk("hyuny-hint", big).textContent = window.__hyunyHint;
+    doc.body.append(stage);
+    B = { stage, big, shadow, body, el, say, small, a: sa, va: 0, drag: null, dragV: 0,
+          y: 0, vy: 0, hops: 0, sq: 0, sqv: 0, rz: 0, rzv: 0, pose: null, touched: performance.now() };
+    show(el, B.a);
+    small.style.visibility = "hidden";
+    const home = small.closest(".st-key-mascot");
     if (home) home.classList.add("hyuny-away");
     // 작은 자리에서 출발해 통통 튀며 가운데로
-    big.style.transform = fromSmall(big);
+    big.style.transform = fromSmall(big, small);
     big.getBoundingClientRect();
     big.style.transition = reduce ? "none" : "transform .6s cubic-bezier(.34,1.56,.64,1)";
     big.style.transform = "none";
-    setTimeout(() => talk(say), reduce ? 0 : 450);
-    face.addEventListener("click", (e) => { e.stopPropagation(); play(face, say, bob); });
+    setTimeout(() => { if (B) { talk(); if (!reduce) { B.vy = -9; B.sqv += 0.06; } } }, reduce ? 0 : 480);
+
+    el.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* 캡처가 안 되는 환경이어도 계속 */ }
+      B.drag = { x: e.clientX, last: e.clientX, a0: B.a, moved: 0 };
+      B.dragV = 0; B.va = 0; B.pose = null;
+      el.classList.add("grabbing");
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!B || !B.drag) return;
+      const dx = e.clientX - B.drag.x;
+      B.drag.moved = Math.max(B.drag.moved, Math.abs(dx));
+      B.a = B.drag.a0 - dx / PX;    // 오른쪽으로 끌면 캐릭터 기준 왼쪽으로 돈다
+      B.dragV = B.dragV * 0.5 + (e.clientX - B.drag.last) * 0.5;
+      B.drag.last = e.clientX;
+    });
+    const up = () => {
+      if (!B || !B.drag) return;
+      const moved = B.drag.moved;
+      B.drag = null; el.classList.remove("grabbing");
+      B.touched = performance.now();
+      if (6 > moved) play(); else B.va = clamp(-B.dragV / PX, -2.5, 2.5);   // 놓은 속도 그대로 관성 회전
+    };
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("click", (e) => e.stopPropagation());
     stage.addEventListener("click", close);
   }
 
   function close() {
-    if (!stage) return;
-    const s = stage, big = s.querySelector(".hyuny-big"), back = small;
-    stage = null;
-    s.querySelector(".hyuny-hint").remove();
+    if (!B) return;
+    const { stage, big, small } = B;
+    B = null;
+    const hint = stage.querySelector(".hyuny-hint"); if (hint) hint.remove();
     const done = () => {
-      s.remove(); back.style.visibility = "";
-      const home = back.closest(".st-key-mascot");
+      stage.remove(); small.style.visibility = "";
+      const home = small.closest(".st-key-mascot");
       if (home) home.classList.remove("hyuny-away");
     };
-    if (reduce || !back.isConnected) return done();
+    if (reduce || !small.isConnected) return done();
     big.style.transition = "transform .4s cubic-bezier(.5,0,.75,0)";
-    big.style.transform = fromSmall(big);
+    big.style.transform = fromSmall(big, small);
     setTimeout(done, 400);
   }
 
-  // 큰 캐릭터를 눌렀을 때: 매번 다른 동작 + 반짝이 + 말풍선
-  function play(face, say, bob) {
-    const act = ACTS[pick(ACTS.length, ACTS.indexOf(lastAct))];
-    lastAct = act;
-    ACTS.forEach((a) => face.classList.remove(a));
-    face.getBoundingClientRect();
-    face.classList.add(act);
-    burst(bob);
-    talk(say);
+  // 탭: 매번 다른 동작 + 반짝이 + 말풍선
+  function play() {
+    talk();
+    if (reduce) return;
+    burst();
+    const act = ACTS[lastAct = pick(ACTS.length, lastAct)];
+    const dir = Math.random() > 0.5 ? 1 : -1;
+    if (act === "spin") { B.va = dir * 1.25; B.vy = -7; }                // 한 바퀴 빙글 (마찰로 멈춤)
+    else if (act === "hop") { B.vy = -16; B.sqv += 0.1; }                // 높이 점프
+    else if (act === "double") { B.vy = -11; B.hops = 1; B.sqv += 0.08; } // 콩콩 두 번
+    else if (act === "wiggle") { B.rzv += dir * 7; }                     // 좌우로 흔들
+    else if (act === "shy") { B.pose = { a: near(12, B.a), until: performance.now() + 1300 }; B.vy = -5; }  // 부끄러워 뒤돌기
+    else { B.sqv -= 0.17; }                                              // 말랑하게 눌림
   }
 
-  function talk(say) {
+  function talk() {
     const lines = window.__hyunyLines || [];
-    if (!lines.length) return;
-    lastLine = pick(lines.length, lastLine);
-    say.textContent = lines[lastLine];
-    say.classList.add("on");
+    if (!B || !lines.length) return;
+    B.say.textContent = lines[lastLine = pick(lines.length, lastLine)];
+    B.say.classList.add("on");
     clearTimeout(sayTimer);
+    const say = B.say;
     sayTimer = setTimeout(() => say.classList.remove("on"), 3200);
   }
 
-  function burst(host) {
-    if (reduce) return;
+  function burst() {
     for (let i = 0; i !== 10; i++) {
       const s = doc.createElement("span"); s.className = "hyuny-spark";
       s.textContent = SPARKS[i % SPARKS.length];
       s.style.color = ["#E9DFFF", "#A78BFA", "#F0ABFC", "#C4B5FD"][i % 4];
-      host.append(s);
+      B.body.append(s);
       const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.5, dist = 90 + Math.random() * 70;
       s.animate([
         { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
@@ -427,9 +466,44 @@ MASCOT_JS = """<div class="hyuny-js"></div><script>
     }
   }
 
+  function tickBig(now) {
+    if (!B) return;
+    // 회전: 끄는 중이 아니면 관성 → 멈추면 사용자(마우스) 쪽으로 천천히 돌아본다
+    if (!B.drag) {
+      if (B.pose && now > B.pose.until) { B.pose = null; B.touched = now; }
+      if (B.pose) B.a += (B.pose.a - B.a) * 0.12;
+      else {
+        B.a += B.va; B.va *= 0.955;
+        if (Math.abs(B.va) * 20 > 1) B.touched = now; else B.va = 0;
+        if (now - B.touched > 900) B.a += (near(look(B.big.getBoundingClientRect(), 360), B.a) - B.a) * 0.05;
+      }
+    }
+    // 점프: 중력. 착지하면 속도만큼 찌그러지고, 두 번 점프면 한 번 더
+    if (B.y !== 0 || B.vy !== 0) {
+      B.vy += 0.9; B.y += B.vy;
+      if (B.y >= 0) {
+        B.sqv -= Math.min(B.vy * 0.016, 0.28); B.y = 0; B.vy = 0;
+        if (B.hops) { B.hops--; B.vy = -11; B.sqv += 0.06; }
+      }
+    }
+    // 스프링: 찌그러짐(sq), 기울기(rz). 끌거나 돌 때는 그 방향으로 몸이 기운다
+    B.sqv += -B.sq * 0.22; B.sqv *= 0.8; B.sq += B.sqv;
+    const lean = B.drag ? clamp(B.dragV * 1.4, -14, 14) : clamp(-B.va * 7, -12, 12);
+    B.rzv += (lean - B.rz) * 0.12; B.rzv *= 0.8; B.rz += B.rzv;
+    const bob = reduce ? 0 : Math.sin(now / 480) * 7;
+    B.body.style.transform = "translateY(" + (B.y + bob) + "px) rotate(" + B.rz + "deg) scale(" + (1 - B.sq * 0.6) + "," + (1 + B.sq) + ")";
+    const h = clamp(-(B.y + bob) / 150, 0, 1);   // 바닥에서 뜬 높이 (0~1)
+    B.shadow.style.transform = "scale(" + (1 - h * 0.5) + ")";
+    B.shadow.style.opacity = 1 - h * 0.6;
+    show(B.el, B.a);
+  }
+
+  function tick(now) { tickSmall(now); tickBig(now); requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+
   doc.addEventListener("click", (e) => {
-    const img = e.target.closest && e.target.closest(".st-key-mascot img");
-    if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    const el = e.target.closest && e.target.closest(".st-key-mascot .hyuny-sprite");
+    if (el) { e.preventDefault(); e.stopPropagation(); open(el); }
   }, true);
   doc.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 })();
@@ -800,9 +874,8 @@ if not messages:
         # (CSS position:absolute라서 입력창·칩의 폭은 그대로다)
         with st.container(key="ask_col", gap="small"):
             with st.container(key="mascot", width="content"):
-                # width를 숫자로 주면 Streamlit이 원본을 그 크기(80px)로 줄여서 보낸다 → 확대하면 흐려짐.
-                # "content"로 원본 해상도 그대로 받고, 화면 크기는 CSS(.st-key-mascot img)가 정한다
-                st.image(GHOST_WAVE, width="content", alt=t("mascot_alt"))
+                # 360° 회전 스프라이트 (크기는 CSS .hyuny-sprite, 보이는 각도는 MASCOT_JS가 정한다)
+                st.html(MASCOT.format(alt=html.escape(t("mascot_alt"))))
                 st.html(BUBBLE.format(cls="hyuny-bubble-m", text=t("bubble")))  # 휴대폰: 캐릭터 오른쪽 위 말풍선
                 # 캐릭터 클릭 → 가운데로 커지고 누를 때마다 다른 동작 (대사는 지금 언어로)
                 st.html(

@@ -13,7 +13,7 @@ OTHER_LANGS = [lang for lang in backend.LANGS if lang != backend.DEFAULT_LANG]
 
 # 추천 질문 칩마다 기대하는 근거 작품 (언어가 바뀌어도 같아야 한다)
 CHIP_SOURCES = {
-    "c3d": ["P2", "P3", "P4", "P6", "P1"],
+    "c3d": ["P4", "P2", "P3", "P6", "P1"],
     "service": ["P8", "P9", "P11", "P13", "P14"],
     "ai": ["P7", "P10"],
     "video": ["P2", "P3", "P4", "P7", "P10", "P1"],

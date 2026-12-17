@@ -254,6 +254,14 @@ body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
   /* 휴대폰에선 아래에 입력창이 있어서 떠 있는 문의 버튼은 숨긴다 (사이드바에 있음) */
   body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry { display: none !important; }
 }
+/* ---------- 근거 작품 썸네일: 전체화면 아이콘 없이, 누르면 작품 상세 팝업 ---------- */
+[class*="st-key-thumb_"] { overflow: visible; }
+[class*="st-key-thumb_"] [data-testid="stElementToolbar"] { display: none !important; }
+[class*="st-key-thumb_"] [data-testid="stImage"] img { cursor: pointer; transition: filter .2s, transform .2s; }
+[class*="st-key-thumb_"]:hover [data-testid="stImage"] img { filter: brightness(1.12); transform: translateY(-2px); }
+/* 썸네일 클릭 스크립트가 든 html 칸은 자리를 차지하지 않게 */
+[data-testid="stElementContainer"]:has(.hyuny-thumb-js) { display: none !important; }
+
 /* ---------- 추천 짚기: 답변의 추천 1순위 카드(또는 인스타그램 버튼) 위로 Hyuny가 빼꼼 + 콕콕 ---------- */
 /* key가 "pick_답변id"인 컨테이너 = 추천 대상. 캐릭터·말풍선이 잘리지 않게 넘침을 허용하고 위에 자리를 띄운다 */
 [data-testid="stHorizontalBlock"]:has([class*="st-key-pick_"]) { margin-top: 42px; overflow: visible; }
@@ -351,6 +359,24 @@ body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
 # 회전 시트에서 tools/make_sprite.py로 만든다. 주소는 config.toml의 enableStaticServing으로 열린다
 MASCOT = '<div class="hyuny-sprite" role="img" aria-label="{alt}"{style}></div>'
 SPRITE_FILE = Path(__file__).parent / "static" / "hyuny_spin.webp"
+
+# 근거 작품 썸네일 클릭 → 같은 작품의 상세 버튼(key "detail_답변id_작품id")을 눌러 팝업을 연다.
+# 썸네일 칸 key는 "thumb_답변id_작품id"라 끝부분이 같다. document에 한 번만 연결한다.
+# 주의: 이 스크립트에는 꺾쇠(작다 기호)를 쓰지 않는다 (HTML 안전 검사에 걸리지 않게)
+THUMB_JS = """<div class="hyuny-thumb-js"></div><script>
+(() => {
+  if (window.__hyunyThumbs) return;
+  window.__hyunyThumbs = true;
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest && e.target.closest('[class*="st-key-thumb_"] [data-testid="stImage"] img');
+    if (!img) return;
+    const box = img.closest('[class*="st-key-thumb_"]');
+    const cls = [...box.classList].find((c) => c.startsWith("st-key-thumb_"));
+    const btn = cls && document.querySelector(".st-key-detail_" + cls.slice("st-key-thumb_".length) + " button");
+    if (btn) { e.preventDefault(); btn.click(); }
+  });
+})();
+</script>"""
 
 # 추천 짚기: 카드 뒤에서 빼꼼 내민 Hyuny (assets/hyuny_peek.png, tools/make_peek.py로 배경 제거)
 PEEK = (
@@ -743,12 +769,14 @@ def show_sources(ids: list[str], projects: dict[str, dict[str, Any]], msg_id: st
     for start in range(0, len(items), per_row):
         row = items[start : start + per_row]
         for col, p in zip(st.columns(per_row), row):
-            if p["id"] == pick:
-                with col.container(key=f"pick_{msg_id}"):
+            # 썸네일을 누르면 아래 같은 작품의 상세 버튼을 대신 눌러 준다 (THUMB_JS, key 끝부분이 같다)
+            with col.container(key=f"thumb_{msg_id}_{p['id']}"):
+                if p["id"] == pick:
+                    with st.container(key=f"pick_{msg_id}"):
+                        st.image(p["image"], width="stretch", alt=p["title"])
+                        peek()
+                else:
                     st.image(p["image"], width="stretch", alt=p["title"])
-                    peek()
-            else:
-                col.image(p["image"], width="stretch", alt=p["title"])
         for col, p in zip(st.columns(per_row), row):
             has_video = bool(p.get("video"))
             if col.button(
@@ -901,6 +929,7 @@ messages: list[dict[str, Any]] = st.session_state.chats[st.session_state.current
 asked = [m["content"] for m in messages if m["role"] == "user"]
 
 st.html(STYLE)
+st.html(THUMB_JS, unsafe_allow_javascript=True)  # 썸네일 클릭 → 작품 상세 팝업
 
 # ---------- 사이드바 ----------
 with st.sidebar:

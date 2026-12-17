@@ -108,7 +108,7 @@ STYLE = """<style>
 /* 위 설명(업데이트 안내)과 말풍선 사이를 좁게 */
 .st-key-ask_col { position: relative; overflow: visible; margin-top: -12px; }
 .st-key-mascot {
-  position: absolute !important; left: -92px; top: 70px; width: 80px !important;
+  position: absolute !important; left: -92px; top: 58px; width: 80px !important;
   padding-top: 24px; align-items: center; z-index: 1;
 }
 .st-key-mascot img { width: 80px !important; height: auto !important; }
@@ -129,15 +129,77 @@ STYLE = """<style>
   color: #E9DFFF; font-size: 1.1rem; pointer-events: none; z-index: 1;
   animation: hyuny-twinkle 2.4s ease-in-out infinite;
 }
-/* 말풍선: 입력창 왼쪽 선에 맞춰 바로 위에 */
+/* 말풍선: 입력창 왼쪽 선에 맞춰 바로 위에. 아래 왼쪽에 꼬리 */
 .hyuny-bubble {
-  display: inline-block; background: #2A2245; border: 1px solid #6D4FC2; border-radius: 12px;
-  padding: .5rem 1rem; color: #ECE8F7; font-size: .95rem; line-height: 1.4; white-space: nowrap;
-  margin: 0 0 4px; animation: hyuny-fade .5s ease-out backwards .3s;
+  position: relative; display: inline-block; background: #2A2245; border: 1px solid #6D4FC2;
+  border-radius: 12px; padding: .5rem 1rem; color: #ECE8F7; font-size: .95rem; line-height: 1.4;
+  white-space: nowrap; margin: 0 0 10px; animation: hyuny-fade .5s ease-out backwards .3s;
+  box-shadow: 0 0 18px rgba(124, 58, 237, .25);
+}
+.hyuny-bubble::after {
+  content: ""; position: absolute; left: 18px; bottom: -6px; width: 10px; height: 10px;
+  background: #2A2245; border-right: 1px solid #6D4FC2; border-bottom: 1px solid #6D4FC2;
+  transform: rotate(45deg);
 }
 .hyuny-bubble span { color: #A78BFA; }
-/* 왼쪽 여백이 부족한 좁은 화면에서는 캐릭터를 숨긴다 (입력창을 가리지 않게) */
-@media (max-width: 1280px) { .st-key-mascot { display: none !important; } }
+/* 휴대폰용 말풍선(캐릭터 오른쪽 위)은 평소엔 숨긴다 */
+.st-key-mascot [data-testid="stElementContainer"]:has(.hyuny-bubble-m) { display: none; }
+
+/* 사이드바를 접었을 때만 보이는 떠 있는 버튼: 새 대화(위 왼쪽), 1:1 문의(아래 왼쪽) */
+.st-key-fab_new, .st-key-fab_inquiry { display: none !important; }
+body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_new {
+  display: flex !important; position: fixed; top: .6rem; left: 3.6rem; width: auto !important; z-index: 999991;
+}
+body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
+  display: flex !important; position: fixed; bottom: 1.25rem; left: 1.25rem; width: auto !important; z-index: 999991;
+}
+.st-key-fab_new button { padding: .25rem .8rem !important; min-height: 0 !important; }
+.st-key-fab_inquiry button {
+  background: #DC2626 !important; border: 1px solid #DC2626 !important; color: #fff !important;
+  border-radius: 999px !important; padding: .2rem .8rem !important; min-height: 0 !important;
+}
+.st-key-fab_inquiry button p { font-size: .8rem !important; }
+
+/* ---------- 반응형 ---------- */
+/* 태블릿·좁은 창 (641~1279px): 캐릭터가 들어갈 왼쪽 칸을 비우고 그 안에 넣는다. 칩은 내용 크기로 */
+@media (max-width: 1279px) {
+  .st-key-ask_col { padding-left: 104px; }
+  .st-key-mascot { left: 0; }
+  .st-key-chips button { flex: 0 0 auto !important; }
+  .st-key-chips div:has(> button) { justify-content: flex-start; }
+}
+/* 휴대폰 (640px 이하): 캐릭터 → 제목·설명 → 칩 순서로 가운데에 쌓고, 입력창은 화면 아래에 고정 */
+@media (max-width: 640px) {
+  .st-key-landing { padding-bottom: 96px; }
+  .st-key-landing > div:first-child [data-testid="stSpace"] { height: 8px !important; }
+  /* ask_col 상자를 풀어서 안의 캐릭터·칩·입력창 순서를 제목과 섞을 수 있게 */
+  .st-key-landing > div:has(> .st-key-ask_col), .st-key-ask_col { display: contents; }
+  .st-key-landing > div:first-child { order: -2; }
+  .st-key-landing div:has(> .st-key-mascot) { order: -1; align-self: center; }
+  .st-key-landing > div:has(> .st-key-hero) { order: 1; }
+  .st-key-landing div:has(> .st-key-chips) { order: 2; }
+  .st-key-mascot {
+    position: relative !important; left: auto; top: auto; width: 124px !important; margin: 44px 0 0;
+  }
+  .st-key-mascot img { width: 124px !important; }
+  .st-key-mascot::before { width: 170px; height: 170px; }
+  .st-key-mascot::after { font-size: 1.3rem; margin-left: -.65rem; }
+  .st-key-hero h1 { font-size: 3rem; }
+  .st-key-hero p { font-size: .95rem; word-break: keep-all; }
+  /* 말풍선: 입력창 위(데스크톱용)는 숨기고, 캐릭터 오른쪽 위에 */
+  .st-key-ask_col > [data-testid="stElementContainer"]:has(.hyuny-bubble-d) { display: none; }
+  .st-key-mascot [data-testid="stElementContainer"]:has(.hyuny-bubble-m) {
+    display: block; position: absolute; left: 58px; top: -40px; width: auto !important; z-index: 2;
+  }
+  .hyuny-bubble { font-size: .85rem; }
+  /* 입력창은 화면 맨 아래에 고정 */
+  .st-key-ask_col > [data-testid="stElementContainer"]:has([data-testid="stChatInput"]) {
+    position: fixed; left: 16px; right: 16px; bottom: 16px; width: auto !important; z-index: 100;
+  }
+  .st-key-chips div:has(> button) { justify-content: center; }
+  /* 휴대폰에선 아래에 입력창이 있어서 떠 있는 문의 버튼은 숨긴다 (사이드바에 있음) */
+  body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry { display: none !important; }
+}
 /* ---------- 대화 프로필: Hyuny 아바타 ---------- */
 /* Hyuny 답변의 아바타는 어두운 원 안에 넣는다 (링이 들어갈 자리 4px) */
 .stChatMessage:has(> [aria-label="Chat message from assistant"]) > [data-testid="stChatMessageAvatarImage"] {
@@ -177,6 +239,9 @@ AVATAR_USER = str(ASSETS / "avatar_user.png")
 
 # 포트폴리오 사이트 버튼 잠금 (사이트 정리 중이라 눌러도 이동하지 않게). 열려면 False로
 SITE_LOCKED = True
+
+# 첫 화면 말풍선 (cls로 데스크톱용/휴대폰용을 나눈다)
+BUBBLE = '<div class="hyuny-bubble {cls}">궁금한 점을 물어보세요! <span>✦</span></div>'
 SITE_LABEL = "포트폴리오 사이트"
 
 st.set_page_config(page_title="Ask Hyuny", page_icon=":material/forum:")
@@ -457,6 +522,14 @@ with st.sidebar:
             if st.button("1:1 문의하기", key="inquiry_btn", icon=":material/support_agent:", type="secondary"):
                 inquiry_dialog(email)
 
+# 사이드바를 접었을 때(태블릿·휴대폰)만 보이는 떠 있는 버튼 (보이기/위치는 CSS)
+with st.container(key="fab_new", width="content"):
+    st.button("새 대화", key="new_chat_top", icon=":material/edit_square:", on_click=reset_chat)
+if email:
+    with st.container(key="fab_inquiry", width="content"):
+        if st.button("1:1 문의하기", key="inquiry_btn_top", icon=":material/support_agent:"):
+            inquiry_dialog(email)
+
 if not projects:
     st.warning(
         "data/portfolio.toml에 프로젝트 내용을 채워야 Hyuny가 제대로 답할 수 있어요.",
@@ -468,7 +541,7 @@ prompt: str | None = None
 if not messages:
     # ---------- 첫 화면: 가운데에 제목 | 설명, 그 아래 입력창과 추천 질문 ----------
     landing = st.empty()  # 질문이 들어오면 통째로 치운다
-    with landing.container():
+    with landing.container(key="landing"):  # key: 화면 크기별 배치를 바꾸는 CSS 표시
         st.space(110)  # 위쪽 여백: 제목·입력창·칩 묶음이 화면 가운데쯤 오도록
         # 제목 아래에 설명을 쌓고, 둘 다 가운데 정렬
         with st.container(key="hero", horizontal_alignment="center", gap=32):  # 제목과 설명 사이 간격 (px)
@@ -489,7 +562,8 @@ if not messages:
         with st.container(key="ask_col", gap="small"):
             with st.container(key="mascot", width="content"):
                 st.image(GHOST_WAVE, width=80, alt="손을 흔드는 Hyuny")
-            st.html('<div class="hyuny-bubble">궁금한 점을 물어보세요! <span>✦</span></div>')
+                st.html(BUBBLE.format(cls="hyuny-bubble-m"))  # 휴대폰: 캐릭터 오른쪽 위 말풍선
+            st.html(BUBBLE.format(cls="hyuny-bubble-d"))  # 데스크톱·태블릿: 입력창 위 말풍선
             prompt = st.chat_input(
                 f"{profile['name']}에 대해 물어보세요", key="landing_input", submit_mode="disable"
             )

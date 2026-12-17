@@ -1,0 +1,82 @@
+# 툴 카드에 쓰는 정보. 툴 이름은 portfolio.toml의 tools 값과 똑같이 적는다.
+# abbr: 아이콘에 들어갈 약자, bg/fg: 아이콘 배경색/글자색, group: 분류, desc: 한 줄 설명
+
+[[tools]]
+name = "Cinema 4D"
+abbr = "C4D"
+bg = "#011A6A"
+fg = "#FFFFFF"
+group = "3D"
+desc = "3D 모델링·애니메이션·모션그래픽 툴"
+
+[[tools]]
+name = "Unreal Engine"
+abbr = "UE"
+bg = "#1A1A1A"
+fg = "#FFFFFF"
+group = "3D"
+desc = "실시간 3D 엔진. 게임과 시네마틱 영상 제작"
+
+[[tools]]
+name = "Blender"
+abbr = "Bl"
+bg = "#E87D0D"
+fg = "#FFFFFF"
+group = "3D"
+desc = "무료 오픈소스 3D 툴. 모델링부터 렌더링까지"
+
+[[tools]]
+name = "After Effects"
+abbr = "Ae"
+bg = "#00005B"
+fg = "#9999FF"
+group = "영상"
+desc = "영상 합성과 모션그래픽 툴"
+
+[[tools]]
+name = "Adobe Illustrator"
+abbr = "Ai"
+bg = "#330000"
+fg = "#FF9A00"
+group = "그래픽"
+desc = "로고·아이콘 같은 벡터 그래픽 툴"
+
+[[tools]]
+name = "Photoshop"
+abbr = "Ps"
+bg = "#001E36"
+fg = "#31A8FF"
+group = "그래픽"
+desc = "사진 보정과 이미지 합성 툴"
+
+[[tools]]
+name = "Figma"
+abbr = "Fg"
+bg = "#1E1E1E"
+fg = "#A259FF"
+group = "UI/UX"
+desc = "UI/UX 디자인과 프로토타입 협업 툴"
+
+[[tools]]
+name = "ComfyUI"
+abbr = "Cf"
+bg = "#2B2B2B"
+fg = "#FFD43B"
+group = "AI"
+desc = "노드를 연결해 AI 이미지·영상 생성 흐름을 만드는 툴"
+
+[[tools]]
+name = "Midjourney"
+abbr = "Mj"
+bg = "#FFFFFF"
+fg = "#000000"
+group = "AI"
+desc = "글로 설명하면 이미지를 만들어 주는 AI"
+
+[[tools]]
+name = "Suno"
+abbr = "Su"
+bg = "#000000"
+fg = "#FFFFFF"
+group = "AI"
+desc = "글로 설명하면 음악을 만들어 주는 AI"

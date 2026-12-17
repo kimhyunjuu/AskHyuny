@@ -1,0 +1,17 @@
+# Ask Hyuny 테마: 어두운 보라 톤 + 보라 포인트
+[theme]
+base = "dark"
+primaryColor = "#7C3AED"
+backgroundColor = "#0F0B1A"
+secondaryBackgroundColor = "#1C1630"
+textColor = "#ECE8F7"
+borderColor = "#2E2645"
+font = "Noto Sans KR:https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
+baseRadius = "12px"
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#140F24"
+secondaryBackgroundColor = "#221B38"
+textColor = "#ECE8F7"
+borderColor = "#2E2645"

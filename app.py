@@ -1,4 +1,4 @@
-"""화면: Ask Hyuny 챗봇 UI.
+﻿"""화면: Ask Hyuny 챗봇 UI.
 
 데이터 처리는 backend.py, AI 응답은 mock_ai.ask()가 맡는다. 이 파일은 화면만 그린다.
 색과 글꼴은 .streamlit/config.toml(어두운 보라 테마)에서 정한다.
@@ -78,6 +78,12 @@ STYLE = """<style>
 }
 .stDialog:has(.st-key-detail_view) [role="dialog"] > button:hover { background: rgba(0, 0, 0, .8) !important; }
 .st-key-detail_view img { border-radius: 0 !important; display: block; }
+
+/* 1:1 문의 팝업: 화면 정가운데, 뒤 배경은 검정 60% */
+.stDialog:has(.st-key-inquiry_view) {
+  background: rgba(0, 0, 0, .6) !important; align-items: center !important; justify-content: center !important;
+}
+.stDialog:has(.st-key-inquiry_view) > div { margin: auto !important; }
 
 /* 사이드바 맨 아래 작은 빨간 1:1 문의 버튼 */
 .st-key-inquiry button {
@@ -277,7 +283,7 @@ def show_more(more: dict[str, Any] | None) -> None:
                 locked = SITE_LOCKED and link["label"] == SITE_LABEL
                 st.link_button(
                     link["label"], link["url"], icon=link.get("icon"),
-                    disabled=locked, help="사이트 준비 중이에요" if locked else None,
+                    disabled=locked, help="지금은 막혀있어요" if locked else None,
                 )
 
 
@@ -289,12 +295,14 @@ def avatar(role: str) -> str:
 @st.dialog("1:1 문의하기")
 def inquiry_dialog(email: str) -> None:
     """이메일 문의 팝업: 제목·내용을 적으면 메일 앱이 그 내용으로 열린다. (외부 API 없이 mailto 링크만 쓴다)"""
-    st.caption(f"{profile['name']}에게 이메일로 직접 문의할 수 있어요.")
-    st.text_input("받는 사람", email, disabled=True)
-    subject = st.text_input("제목", placeholder="예: 프로젝트 협업 문의")
-    body = st.text_area("내용", placeholder="문의하실 내용을 적어 주세요.", height=140)
-    url = f"mailto:{email}?subject={quote(subject or 'Ask Hyuny 문의')}&body={quote(body)}"
-    st.link_button("메일 앱에서 보내기", url, icon=":material/send:", type="primary", width="stretch")
+    # key: 이 팝업만 화면 가운데 + 검은 60% 배경으로 꾸미는 CSS 표시
+    with st.container(key="inquiry_view"):
+        st.caption(f"{profile['name']}에게 이메일로 직접 문의할 수 있어요.")
+        st.text_input("받는 사람", email, disabled=True)
+        subject = st.text_input("제목", placeholder="예: 프로젝트 협업 문의")
+        body = st.text_area("내용", placeholder="문의하실 내용을 적어 주세요.", height=140)
+        url = f"mailto:{email}?subject={quote(subject or 'Ask Hyuny 문의')}&body={quote(body)}"
+        st.link_button("메일 앱에서 보내기", url, icon=":material/send:", type="primary", width="stretch")
 
 
 def tool_icon(name: str, info: dict[str, Any]) -> str:
@@ -418,7 +426,7 @@ with st.sidebar:
     st.caption(profile["headline"])
     st.link_button(
         SITE_LABEL, profile["site"], icon=":material/open_in_new:", width="stretch",
-        disabled=SITE_LOCKED, help="사이트 준비 중이에요" if SITE_LOCKED else None,
+        disabled=SITE_LOCKED, help="지금은 막혀있어요" if SITE_LOCKED else None,
     )
     with st.container(horizontal=True, gap="xsmall"):
         for link in profile.get("links", []):

@@ -25,6 +25,7 @@ bubble = "有什么想问的尽管问吧！"
 placeholder = "问问关于 {name} 的事"
 mascot_alt = "挥手的 Hyuny"
 mascot_hint = "点点 Hyuny · 点外面就回去"
+pick_say = "推荐！戳戳！"
 mascot_lines = ["你好！我是 Hyuny 👻", "好痒呀~", "再点一下！", "要看看 Hyun 的作品吗？", "闪闪发光 ✨", "头好晕 @_@", "嘿嘿 😊"]
 searching = "Hyuny 正在寻找答案…"
 thinking = "Hyuny 正在思考…"

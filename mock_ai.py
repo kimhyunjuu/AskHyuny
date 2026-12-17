@@ -138,9 +138,15 @@ TOPICS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
      ("그래픽", "graphic", "visual")),  # Illustrator는 UI 작업에도 써서 넣지 않는다
 ]
 
-# 주제별로 맨 앞에 보여 줄 대표 작품 {TOPICS 오른쪽 연관어의 첫 단어: 작품 id}.
-# 나머지는 portfolio.toml 순서 그대로. (3D는 Seasonal Space가 첫 번째: 사용자 요청 2026-12-17)
-TOPIC_LEAD: dict[str, str] = {"3d": "P4"}
+# 주제별 대표(추천) 작품 {TOPICS 오른쪽 연관어의 첫 단어: 작품 id}. 사용자 요청 (2026-12-17)
+# 대표 작품은 근거 작품 맨 앞에 오고, 화면에서 Hyuny가 '추천! 콕콕!' 하고 짚어 준다. 나머지는 portfolio.toml 순서.
+# "more"는 작품 대신 답변 아래 바로가기 버튼(AI → 인스타그램)을 짚는다.
+TOPIC_LEAD: dict[str, str] = {
+    "3d": "P4",     # 3D → Seasonal Space
+    "ui/ux": "P9",  # 서비스 디자인 → RAP
+    "영상": "P2",   # 영상 → Human Inside
+    "ai": "more",   # AI → 인스타그램 버튼
+}
 
 
 def _text(project: dict[str, Any]) -> str:
@@ -422,9 +428,26 @@ def ask(question: str, portfolio: dict[str, Any], context: list[str] | None = No
     """
     token = _LANG.set(lang)
     try:
-        return _answer(question, portfolio, context)
+        result = _answer(question, portfolio, context)
     finally:
         _LANG.reset(token)
+    if pick := _recommend(question, result):
+        result["pick"] = pick
+    return result
+
+
+def _recommend(question: str, result: Answer) -> str | None:
+    """Hyuny가 '추천! 콕콕!' 하고 짚어 줄 대상.
+    물어본 주제에 대표 작품(TOPIC_LEAD)이 있고 그 작품이 근거 작품 맨 앞이면 그 작품 id,
+    AI 주제처럼 대표가 "more"면 아래 바로가기 버튼(인스타그램). 해당 없으면 None."""
+    q = question.lower()
+    leads = [TOPIC_LEAD[words[0]] for triggers, words in TOPICS if words[0] in TOPIC_LEAD and _any(q, triggers)]
+    if "more" in leads and (result.get("more") or {}).get("links"):
+        return "more"
+    sources = result.get("sources") or []
+    if sources and sources[0] in leads:
+        return sources[0]
+    return None
 
 
 def _answer(question: str, portfolio: dict[str, Any], context: list[str] | None) -> Answer:

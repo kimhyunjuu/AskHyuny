@@ -25,6 +25,7 @@ bubble = "なんでも聞いてね！"
 placeholder = "{name}さんについて聞いてみよう"
 mascot_alt = "手を振る Hyuny"
 mascot_hint = "Hyuny をタップしてね · 外をタップすると戻ります"
+pick_say = "おすすめ！ツンツン！"
 mascot_lines = ["こんにちは！Hyuny だよ 👻", "くすぐったい〜", "もう一回押して！", "Hyunさんの作品、見てみる？", "キラキラ ✨", "目が回る〜 @_@", "えへへ 😊"]
 searching = "Hyuny が答えを探しています…"
 thinking = "Hyuny が考えています…"

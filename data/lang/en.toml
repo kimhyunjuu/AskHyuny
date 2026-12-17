@@ -26,6 +26,7 @@ bubble = "Ask me anything!"
 placeholder = "Ask about {name}"
 mascot_alt = "Hyuny waving"
 mascot_hint = "Tap Hyuny · tap outside to go back"
+pick_say = "My pick! Poke poke!"
 mascot_lines = ["Hi! I'm Hyuny 👻", "That tickles~", "Tap me again!", "Want to see Hyun's work?", "Sparkle sparkle ✨", "I'm dizzy @_@", "Hehe 😊"]
 searching = "Hyuny is looking for the answer…"
 thinking = "Hyuny is thinking…"

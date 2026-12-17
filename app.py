@@ -10,6 +10,7 @@ import json
 import time
 import uuid
 from collections.abc import Iterator
+from contextlib import nullcontext
 from pathlib import Path
 from urllib.parse import quote
 from typing import Any
@@ -253,6 +254,66 @@ body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
   /* 휴대폰에선 아래에 입력창이 있어서 떠 있는 문의 버튼은 숨긴다 (사이드바에 있음) */
   body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry { display: none !important; }
 }
+/* ---------- 추천 짚기: 답변의 추천 1순위 카드(또는 인스타그램 버튼) 위로 Hyuny가 빼꼼 + 콕콕 ---------- */
+/* key가 "pick_답변id"인 컨테이너 = 추천 대상. 캐릭터·말풍선이 잘리지 않게 넘침을 허용하고 위에 자리를 띄운다 */
+[data-testid="stHorizontalBlock"]:has([class*="st-key-pick_"]) { margin-top: 42px; overflow: visible; }
+[data-testid="stColumn"]:has([class*="st-key-pick_"]) { overflow: visible; }
+[class*="st-key-pick_"] { position: relative; overflow: visible !important; }
+[class*="st-key-pick_"]:has(a) { margin-top: 34px; }
+/* 대상 강조: 얇은 보라 라인 + 은은한 외곽 빛 */
+[class*="st-key-pick_"] [data-testid="stImage"] img {
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px #8B5CF6, 0 0 0 4px rgba(167, 139, 250, .25), 0 0 26px rgba(124, 58, 237, .45);
+}
+[class*="st-key-pick_"] a { border-color: #8B5CF6 !important; box-shadow: 0 0 18px rgba(124, 58, 237, .45); }
+/* 캐릭터가 든 html 칸은 자리를 차지하지 않고 대상 위에 겹친다 */
+[class*="st-key-pick_"] [data-testid="stElementContainer"]:has(.hyuny-peek) {
+  position: absolute; inset: 0; width: auto !important; pointer-events: none; z-index: 2;
+}
+/* 몸통 아래 평평한 선(그림 높이의 84%)을 대상 윗변에 맞춘다 → 양손이 윗변에 얹힌 모양 */
+.hyuny-peek {
+  position: absolute; top: 0; right: 9%; width: 72px; transform: translateY(-84%);
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
+}
+[class*="st-key-pick_"]:has(a) .hyuny-peek { width: 54px; right: 8px; }
+/* 마우스를 올리면 스르륵 더 올라와 반긴다 */
+[class*="st-key-pick_"]:hover .hyuny-peek { transform: translateY(calc(-84% - 5px)); }
+.hyuny-peek img {
+  display: block; width: 100%; filter: drop-shadow(0 4px 10px rgba(124, 58, 237, .45));
+  animation: hyuny-poke 3.5s ease-in-out infinite;
+}
+/* 오른손이 닿는 윗변 지점에서 퍼지는 보라 파동 */
+.hyuny-peek-ripple {
+  position: absolute; left: 86%; top: 84%; width: 16px; height: 16px; margin: -8px 0 0 -8px;
+  border-radius: 50%; border: 2px solid #A78BFA; opacity: 0; animation: hyuny-ripple 3.5s ease-out infinite;
+}
+/* 캐릭터 오른쪽 위 작은 말풍선 (꼬리는 왼쪽 아래) */
+.hyuny-peek-say {
+  position: absolute; left: 100%; bottom: 64%; margin-left: 4px; white-space: nowrap;
+  background: #2A2245; border: 1px solid #6D4FC2; border-radius: 10px; padding: .22rem .65rem;
+  color: #ECE8F7; font-size: .8rem; line-height: 1.4; box-shadow: 0 0 14px rgba(124, 58, 237, .3);
+}
+.hyuny-peek-say::after {
+  content: ""; position: absolute; left: 8px; bottom: -5px; width: 8px; height: 8px; background: #2A2245;
+  border-right: 1px solid #6D4FC2; border-bottom: 1px solid #6D4FC2; transform: rotate(45deg);
+}
+.hyuny-peek-say span { color: #A78BFA; }
+/* 3.5초마다 아래로 살짝 두 번 콕콕 (2~3px) */
+@keyframes hyuny-poke {
+  0%, 62%, 100% { transform: translateY(0); } 68% { transform: translateY(3px); } 74% { transform: translateY(0); }
+  80% { transform: translateY(3px); } 86% { transform: translateY(0); }
+}
+/* 첫 번째 콕에 맞춰 한 번 퍼졌다 사라짐 */
+@keyframes hyuny-ripple {
+  0%, 66% { opacity: 0; transform: scale(.3); } 68% { opacity: .9; transform: scale(.4); }
+  92%, 100% { opacity: 0; transform: scale(2.6); }
+}
+/* 좁은 화면(카드가 한 줄에 하나): 말풍선을 캐릭터 왼쪽 위로 옮겨 화면 밖으로 안 나가게 */
+@media (max-width: 640px) {
+  [class*="st-key-pick_"]:not(:has(a)) .hyuny-peek-say { left: auto; right: 100%; margin: 0 4px 0 0; }
+  [class*="st-key-pick_"]:not(:has(a)) .hyuny-peek-say::after { left: auto; right: 8px; }
+}
+
 /* ---------- 대화 프로필: Hyuny 아바타 ---------- */
 /* Hyuny 답변의 아바타는 어두운 원 안에 넣는다 (링이 들어갈 자리 4px) */
 .stChatMessage:has(> [aria-label="Chat message from assistant"]) > [data-testid="stChatMessageAvatarImage"] {
@@ -274,7 +335,10 @@ body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
 
 @media (prefers-reduced-motion: reduce) {
   .st-key-mascot .hyuny-sprite, .st-key-mascot:hover .hyuny-sprite, .st-key-mascot::before, .st-key-mascot::after,
-  .hyuny-bubble, .hyuny-big-glow, .hyuny-hint { animation: none !important; }
+  .hyuny-bubble, .hyuny-big-glow, .hyuny-hint, .hyuny-peek img { animation: none !important; }
+  /* 추천 짚기: 움직임·파동 없이 멈춘 상태로 */
+  .hyuny-peek-ripple { display: none; }
+  .hyuny-peek, [class*="st-key-pick_"]:hover .hyuny-peek { transition: none; transform: translateY(-84%); }
   /* 회전 없이 은은한 보라 테두리 빛만 */
   .stChatMessage:has(.st-key-thinking) > [data-testid="stChatMessageAvatarImage"] {
     animation: none;
@@ -287,6 +351,31 @@ body:has([data-testid="stExpandSidebarButton"]) .st-key-fab_inquiry {
 # 회전 시트에서 tools/make_sprite.py로 만든다. 주소는 config.toml의 enableStaticServing으로 열린다
 MASCOT = '<div class="hyuny-sprite" role="img" aria-label="{alt}"{style}></div>'
 SPRITE_FILE = Path(__file__).parent / "static" / "hyuny_spin.webp"
+
+# 추천 짚기: 카드 뒤에서 빼꼼 내민 Hyuny (assets/hyuny_peek.png, tools/make_peek.py로 배경 제거)
+PEEK = (
+    '<div class="hyuny-peek"><img src="{src}" alt=""><span class="hyuny-peek-ripple"></span>'
+    '<div class="hyuny-peek-say">{text} <span>✦</span></div></div>'
+)
+
+
+@st.cache_resource
+def peek_src() -> str:
+    """빼꼼 캐릭터를 글 속 이미지(data URI)로. 화면 폭 72px의 2배(144px)로 줄여 WebP로 가볍게."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    img = Image.open(Path(__file__).parent / "assets" / "hyuny_peek.png")
+    img = img.resize((144, round(img.height * 144 / img.width)), Image.LANCZOS)
+    buf = BytesIO()
+    img.save(buf, "WEBP", quality=90)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def peek() -> None:
+    """추천 대상 위에 빼꼼 캐릭터 + 말풍선 (지금 언어로). pick_ 컨테이너 안에서 부른다."""
+    st.html(PEEK.format(src=peek_src(), text=html.escape(t("pick_say"))))
 
 
 @st.cache_resource
@@ -641,8 +730,9 @@ def show_detail(project: dict[str, Any]) -> None:
     st.dialog(project["title"], width=4000)(body)()
 
 
-def show_sources(ids: list[str], projects: dict[str, dict[str, Any]], msg_id: str) -> None:
-    """근거 작품의 썸네일과 상세 보기 버튼을 보여 준다."""
+def show_sources(ids: list[str], projects: dict[str, dict[str, Any]], msg_id: str, pick: str | None = None) -> None:
+    """근거 작품의 썸네일과 상세 보기 버튼을 보여 준다.
+    pick: 추천 작품 id. 그 카드는 보라 테두리로 강조하고 Hyuny가 위에서 빼꼼 짚어 준다."""
     items = [projects[i] for i in ids if i in projects]
     if not items:
         return
@@ -653,7 +743,12 @@ def show_sources(ids: list[str], projects: dict[str, dict[str, Any]], msg_id: st
     for start in range(0, len(items), per_row):
         row = items[start : start + per_row]
         for col, p in zip(st.columns(per_row), row):
-            col.image(p["image"], width="stretch", alt=p["title"])
+            if p["id"] == pick:
+                with col.container(key=f"pick_{msg_id}"):
+                    st.image(p["image"], width="stretch", alt=p["title"])
+                    peek()
+            else:
+                col.image(p["image"], width="stretch", alt=p["title"])
         for col, p in zip(st.columns(per_row), row):
             has_video = bool(p.get("video"))
             if col.button(
@@ -666,8 +761,9 @@ def show_sources(ids: list[str], projects: dict[str, dict[str, Any]], msg_id: st
                 show_detail(p)
 
 
-def show_more(more: dict[str, Any] | None) -> None:
-    """답변 맨 아래 안내 문장과 바로가기 버튼 (인스타그램, 이메일, 사이트 등)."""
+def show_more(more: dict[str, Any] | None, msg_id: str = "", pick: str | None = None) -> None:
+    """답변 맨 아래 안내 문장과 바로가기 버튼 (인스타그램, 이메일, 사이트 등).
+    pick이 "more"면 첫 번째 버튼(AI 답변의 인스타그램)을 Hyuny가 짚어 준다."""
     if not more:
         return
     if more.get("text"):
@@ -675,12 +771,16 @@ def show_more(more: dict[str, Any] | None) -> None:
     links = more.get("links", [])
     if links:
         with st.container(horizontal=True, gap="small", wrap=True):
-            for link in links:
+            for i, link in enumerate(links):
                 locked = SITE_LOCKED and link["url"] == profile.get("site")
-                st.link_button(
-                    link["label"], link["url"], icon=link.get("icon"),
-                    disabled=locked, help=t("site_locked") if locked else None,
-                )
+                picked = pick == "more" and i == 0
+                with st.container(key=f"pick_{msg_id}", width="content") if picked else nullcontext():
+                    st.link_button(
+                        link["label"], link["url"], icon=link.get("icon"),
+                        disabled=locked, help=t("site_locked") if locked else None,
+                    )
+                    if picked:
+                        peek()
 
 
 def avatar(role: str) -> str:
@@ -917,8 +1017,8 @@ else:
             st.markdown(msg["content"])
             if msg["role"] == "assistant":
                 show_tools(msg.get("tools", []), usage, tools_info)
-                show_sources(msg.get("sources", []), projects, msg["id"])
-                show_more(msg.get("more"))
+                show_sources(msg.get("sources", []), projects, msg["id"], msg.get("pick"))
+                show_more(msg.get("more"), msg["id"], msg.get("pick"))
 
     followup_slot = st.bottom.empty()  # 입력창 바로 위 자리 (입력창보다 먼저 만들어야 위에 놓인다)
     prompt = st.chat_input(t("placeholder", name=profile["name"]), key="chat_input", submit_mode="disable")
@@ -947,8 +1047,8 @@ if prompt:
         show_thought(thought)
         st.write_stream(typing_effect(result["answer"]))
         show_tools(result.get("tools", []), usage, tools_info)
-        show_sources(result["sources"], projects, msg_id)
-        show_more(result.get("more"))
+        show_sources(result["sources"], projects, msg_id, result.get("pick"))
+        show_more(result.get("more"), msg_id, result.get("pick"))
 
     messages.append(
         {
@@ -958,6 +1058,7 @@ if prompt:
             "sources": result["sources"],
             "tools": result.get("tools", []),
             "more": result.get("more"),
+            "pick": result.get("pick"),  # 추천 짚기 대상 (작품 id 또는 "more")
             "thought": thought,
         }
     )

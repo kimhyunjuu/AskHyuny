@@ -27,6 +27,7 @@ bubble = "궁금한 점을 물어보세요!"
 placeholder = "{name}에 대해 물어보세요"
 mascot_alt = "손을 흔드는 Hyuny"
 mascot_hint = "캐릭터를 눌러 보세요 · 바깥을 누르면 돌아가요"
+pick_say = "추천! 콕콕!"
 mascot_lines = ["안녕! 나는 Hyuny야 👻", "간지러워요~", "한 번 더 눌러 봐!", "Hyun의 작품 구경할래?", "반짝반짝 ✨", "어지러워요 @_@", "헤헤 😊"]
 searching = "Hyuny가 답을 찾는 중…"
 thinking = "Hyuny가 생각하는 중…"

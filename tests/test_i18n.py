@@ -14,7 +14,7 @@ OTHER_LANGS = [lang for lang in backend.LANGS if lang != backend.DEFAULT_LANG]
 # 추천 질문 칩마다 기대하는 근거 작품 (언어가 바뀌어도 같아야 한다)
 CHIP_SOURCES = {
     "c3d": ["P4", "P2", "P3", "P6", "P1"],
-    "service": ["P8", "P9", "P11", "P13", "P14"],
+    "service": ["P9", "P8", "P11", "P13", "P14"],
     "ai": ["P7", "P10"],
     "video": ["P2", "P3", "P4", "P7", "P10", "P1"],
     "launch": ["P8", "P9", "P11"],
@@ -65,6 +65,25 @@ def test_chip_questions_find_same_projects_in_every_language():
         assert len(tools["tools"]) == 12, lang
         contact = mock_ai.ask(chips["contact"]["q"], real, lang=lang)
         assert "cccat980@gmail.com" in contact["answer"], lang
+
+
+# 칩 답변에서 Hyuny가 '추천! 콕콕!' 짚어 줄 대상 (사용자 지정). 없는 칩은 짚지 않는다
+CHIP_PICKS = {"c3d": "P4", "service": "P9", "ai": "more", "video": "P2",
+              "launch": None, "leader": None, "branding": None, "tools": None, "contact": None}
+
+
+def test_chip_answers_pick_recommended_item_in_every_language():
+    """3D→Seasonal Space, 서비스→RAP, AI→인스타그램 버튼, 영상→Human Inside. 추천 작품은 근거 맨 앞이다."""
+    real = backend.load_portfolio()
+    for lang in backend.LANGS:
+        chips = backend.load_lang(lang)["ui"]["chips"]
+        for key, pick in CHIP_PICKS.items():
+            result = mock_ai.ask(chips[key]["q"], real, lang=lang)
+            assert result.get("pick") == pick, (lang, key)
+            if pick and pick != "more":
+                assert result["sources"][0] == pick, (lang, key)
+            if pick == "more":
+                assert "instagram" in result["more"]["links"][0]["url"], lang
 
 
 def test_answers_come_in_selected_language():

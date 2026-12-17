@@ -104,8 +104,8 @@ def test_suggestion_questions_on_real_portfolio():
     real = backend.load_portfolio()
     expected = {
         "브랜딩 프로젝트 해 본 적 있어요?": ["P5", "P7", "P12"],
-        "서비스 디자인 작업 보여 주세요.": ["P8", "P9", "P11", "P13", "P14"],
-        "UI/UX 작업 보여 주세요.": ["P8", "P9", "P11", "P13", "P14"],
+        "서비스 디자인 작업 보여 주세요.": ["P9", "P8", "P11", "P13", "P14"],
+        "UI/UX 작업 보여 주세요.": ["P9", "P8", "P11", "P13", "P14"],
         # Seasonal Space(P4)가 맨 앞 (사용자 요청), 신발(P1)은 맨 끝
         "3D 작업 있어요?": ["P4", "P2", "P3", "P6", "P1"],
         "AI 작업물 보여 주세요.": ["P7", "P10"],
@@ -215,7 +215,7 @@ def test_calculator_only_runs_numbers():
     assert "**12**" in mock_ai.ask("3 곱하기 4", real)["answer"]
     assert "0으로는" in mock_ai.ask("1/0", real)["answer"]
     # 숫자 식이 아니면 계산하지 않고 원래 답(UI/UX 작품)으로 간다
-    assert mock_ai.ask("UI/UX 작업 보여 주세요.", real)["sources"] == ["P8", "P9", "P11", "P13", "P14"]
+    assert mock_ai.ask("UI/UX 작업 보여 주세요.", real)["sources"] == ["P9", "P8", "P11", "P13", "P14"]
 
 
 def test_best_uses_previous_answer_and_data_criteria():

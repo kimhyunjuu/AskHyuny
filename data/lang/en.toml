@@ -288,9 +288,6 @@ desc = "Video compositing and motion graphics"
 [tools."Adobe Illustrator"]
 group = "Graphic"
 desc = "Vector graphics such as logos and icons"
-[tools.Photoshop]
-group = "Graphic"
-desc = "Photo editing and image compositing"
 [tools.Figma]
 group = "UI/UX"
 desc = "UI/UX design and collaborative prototyping"

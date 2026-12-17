@@ -287,9 +287,6 @@ desc = "视频合成与动态图形工具"
 [tools."Adobe Illustrator"]
 group = "图形"
 desc = "制作标志、图标等矢量图形的工具"
-[tools.Photoshop]
-group = "图形"
-desc = "照片修饰与图像合成工具"
 [tools.Figma]
 group = "UI/UX"
 desc = "UI/UX 设计与原型协作工具"

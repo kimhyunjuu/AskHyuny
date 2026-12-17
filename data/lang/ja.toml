@@ -287,9 +287,6 @@ desc = "映像合成とモーショングラフィックスのツール"
 [tools."Adobe Illustrator"]
 group = "グラフィック"
 desc = "ロゴやアイコンなどのベクターグラフィックを作るツール"
-[tools.Photoshop]
-group = "グラフィック"
-desc = "写真の補正と画像合成のツール"
 [tools.Figma]
 group = "UI/UX"
 desc = "UI/UX デザインとプロトタイプの共同作業ツール"

@@ -135,7 +135,7 @@ TOPICS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
       "服务", "应用", "网页", "界面", "サービス", "アプリ", "ウェブ", "画面"),
      ("ui/ux", "figma", "웹", "앱", "dashboard", "대시보드")),
     (("그래픽", "graphic", "일러스트", "illustration", "비주얼", "visual", "图形", "平面", "插画", "グラフィック", "イラスト"),
-     ("그래픽", "graphic", "visual", "photoshop")),  # Illustrator는 UI 작업에도 써서 넣지 않는다
+     ("그래픽", "graphic", "visual")),  # Illustrator는 UI 작업에도 써서 넣지 않는다
 ]
 
 

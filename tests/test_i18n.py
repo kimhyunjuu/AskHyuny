@@ -62,7 +62,7 @@ def test_chip_questions_find_same_projects_in_every_language():
             result = mock_ai.ask(chips[key]["q"], real, lang=lang)
             assert result["sources"] == sources, (lang, key)
         tools = mock_ai.ask(chips["tools"]["q"], real, lang=lang)
-        assert len(tools["tools"]) == 13, lang
+        assert len(tools["tools"]) == 12, lang
         contact = mock_ai.ask(chips["contact"]["q"], real, lang=lang)
         assert "cccat980@gmail.com" in contact["answer"], lang
 

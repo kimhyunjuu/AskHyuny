@@ -104,7 +104,6 @@ STYLE = """<style>
   100% { transform: translateY(0) scale(1, 1); }
 }
 @keyframes hyuny-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
-@keyframes hyuny-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 /* 입력창 묶음 바깥 왼쪽에 띄운다 (자리를 차지하지 않아서 입력창 폭이 줄지 않는다) */
 /* 위 설명(업데이트 안내)과 말풍선 사이를 좁게 */
 .st-key-ask_col { position: relative; overflow: visible; margin-top: -12px; }
@@ -139,18 +138,37 @@ STYLE = """<style>
 .hyuny-bubble span { color: #A78BFA; }
 /* 왼쪽 여백이 부족한 좁은 화면에서는 캐릭터를 숨긴다 (입력창을 가리지 않게) */
 @media (max-width: 1280px) { .st-key-mascot { display: none !important; } }
-/* 고민 중: 좌우로 흔들흔들 */
-.st-key-thinking_ghost img { animation: hyuny-sway 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+/* ---------- 대화 프로필: Hyuny 아바타 ---------- */
+/* Hyuny 답변의 아바타는 어두운 원 안에 넣는다 (링이 들어갈 자리 4px) */
+.stChatMessage:has(> [aria-label="Chat message from assistant"]) > [data-testid="stChatMessageAvatarImage"] {
+  border-radius: 50% !important; padding: 4px; background: #1C1630; object-fit: contain !important;
+}
+/* 생각 중(st.status 실행 중)일 때만: 아바타 테두리에 보라색 호가 천천히 돌고 은은하게 빛난다.
+   --hyuny-ring 각도만 돌려서 유령 그림은 그대로 둔다 */
+@property --hyuny-ring { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes hyuny-spin { to { --hyuny-ring: 360deg; } }
+.stChatMessage:has(.st-key-thinking) > [data-testid="stChatMessageAvatarImage"] {
+  background:
+    radial-gradient(closest-side, #1C1630 76%, transparent 79%),
+    conic-gradient(from var(--hyuny-ring), #7C3AED 0deg 100deg, rgba(124, 58, 237, .12) 130deg 360deg);
+  box-shadow: 0 0 12px rgba(124, 58, 237, .55);
+  animation: hyuny-spin 1.6s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .st-key-mascot img, .st-key-mascot:hover img, .st-key-mascot::before, .st-key-mascot::after,
-  .hyuny-bubble, .st-key-thinking_ghost img { animation: none; }
+  .hyuny-bubble { animation: none; }
+  /* 회전 없이 은은한 보라 테두리 빛만 */
+  .stChatMessage:has(.st-key-thinking) > [data-testid="stChatMessageAvatarImage"] {
+    animation: none;
+    background: radial-gradient(closest-side, #1C1630 76%, transparent 79%), rgba(124, 58, 237, .7);
+  }
 }
 </style>"""
 
-# 캐릭터 이미지 (배경을 지운 PNG). 첫 화면은 손 흔드는 Hyuny, 고민 중엔 생각하는 Hyuny
+# 캐릭터 이미지 (배경을 지운 PNG). 첫 화면은 손 흔드는 Hyuny
 ASSETS = Path(__file__).parent / "assets"
 GHOST_WAVE = str(ASSETS / "hyuny_wave.png")
-GHOST_THINK = str(ASSETS / "hyuny_think.png")
 # 대화 프로필 사진: Hyuny는 유령 얼굴, 사용자는 후드티 곰
 AVATAR_HYUNY = str(ASSETS / "avatar_hyuny.png")
 AVATAR_USER = str(ASSETS / "avatar_user.png")
@@ -213,15 +231,12 @@ def think(prompt: str, result: dict[str, Any], project_count: int) -> float:
         ]
         label = "Hyuny가 생각하는 중…"
     start = time.perf_counter()
-    with slot.container(horizontal=True, vertical_alignment="top", gap="small"):
-        # 고민하는 Hyuny가 흔들흔들하며 생각 과정 상자 옆에 있는다
-        with st.container(key="thinking_ghost", width="content"):
-            st.image(GHOST_THINK, width=44, alt="고민하는 Hyuny")
-        with st.status(label, expanded=True) as status:
-            for step in steps:
-                st.write(step)
-                time.sleep(0.6)
-            status.update(label="생각 완료", state="complete", expanded=False)
+    # key="thinking": 이 상자가 있는 동안만 프로필 아바타에 보라색 로딩 링이 돈다 (CSS)
+    with slot.container(key="thinking"), st.status(label, expanded=True) as status:
+        for step in steps:
+            st.write(step)
+            time.sleep(0.6)
+        status.update(label="생각 완료", state="complete", expanded=False)
     slot.empty()  # 생각 과정 상자는 지우고, 걸린 시간만 아래 캡션으로 남긴다
     return round(time.perf_counter() - start, 1)
 

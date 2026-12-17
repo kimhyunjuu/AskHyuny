@@ -90,12 +90,12 @@ group = "개발"
 desc = "기초 코딩과 웹 앱 제작에 쓰는 코드 편집기"
 
 [[tools]]
-name = "Claude Code"
-abbr = "CC"
+name = "바이브 코딩"
+abbr = "VC"
 bg = "#D97757"
 fg = "#FFFFFF"
 group = "AI"
-desc = "AI와 대화하며 앱을 만드는 바이브 코딩 툴"
+desc = "AI와 대화하며 앱을 직접 만드는 코딩 방식"
 
 [[tools]]
 name = "Suno"

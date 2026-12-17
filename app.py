@@ -100,9 +100,10 @@ STYLE = """<style>
 @keyframes hyuny-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
 @keyframes hyuny-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 /* 입력창 묶음 바깥 왼쪽에 띄운다 (자리를 차지하지 않아서 입력창 폭이 줄지 않는다) */
-.st-key-ask_col { position: relative; overflow: visible; }
+/* 위 설명(업데이트 안내)과 말풍선 사이를 좁게 */
+.st-key-ask_col { position: relative; overflow: visible; margin-top: -12px; }
 .st-key-mascot {
-  position: absolute !important; left: -108px; top: -12px; width: 96px !important;
+  position: absolute !important; left: -108px; top: -30px; width: 96px !important;
   padding-top: 24px; align-items: center; z-index: 1;
 }
 .st-key-mascot img { width: 96px !important; height: auto !important; }
@@ -127,7 +128,7 @@ STYLE = """<style>
 .hyuny-bubble {
   display: inline-block; background: #2A2245; border: 1px solid #6D4FC2; border-radius: 12px;
   padding: .5rem 1rem; color: #ECE8F7; font-size: .95rem; line-height: 1.4; white-space: nowrap;
-  margin: 18px 0 4px; animation: hyuny-fade .5s ease-out backwards .3s;
+  margin: 0 0 4px; animation: hyuny-fade .5s ease-out backwards .3s;
 }
 .hyuny-bubble span { color: #A78BFA; }
 /* 왼쪽 여백이 부족한 좁은 화면에서는 캐릭터를 숨긴다 (입력창을 가리지 않게) */
@@ -458,7 +459,6 @@ if not messages:
                 if note := profile.get("update_note"):
                     with st.container(key="hero_note", width="content"):
                         st.markdown(f":material/schedule: {note}", text_alignment="center")
-        st.space("medium")
         # 말풍선 / 입력창 / 추천 칩을 위아래로 쌓고, Hyuny는 그 묶음 바깥 왼쪽에 띄운다
         # (CSS position:absolute라서 입력창·칩의 폭은 그대로다)
         with st.container(key="ask_col", gap="small"):

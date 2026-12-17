@@ -102,12 +102,13 @@ STYLE = """<style>
 /* 입력창 묶음 바깥 왼쪽에 띄운다 (자리를 차지하지 않아서 입력창 폭이 줄지 않는다) */
 .st-key-ask_col { position: relative; overflow: visible; }
 .st-key-mascot {
-  position: absolute !important; left: -158px; top: -6px; width: 140px !important;
+  position: absolute !important; left: -124px; top: 2px; width: 112px !important;
   padding-top: 24px; align-items: center; z-index: 1;
 }
+.st-key-mascot img { width: 112px !important; height: auto !important; }
 /* 캐릭터 뒤 은은한 보라 빛 */
 .st-key-mascot::before {
-  content: ""; position: absolute; left: 50%; top: 58%; width: 170px; height: 170px;
+  content: ""; position: absolute; left: 50%; top: 60%; width: 150px; height: 150px;
   transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(124, 58, 237, .28) 0%, rgba(124, 58, 237, 0) 70%);
 }
@@ -126,7 +127,7 @@ STYLE = """<style>
 .hyuny-bubble {
   display: inline-block; background: #2A2245; border: 1px solid #6D4FC2; border-radius: 12px;
   padding: .5rem 1rem; color: #ECE8F7; font-size: .95rem; line-height: 1.4; white-space: nowrap;
-  margin-top: 18px; animation: hyuny-fade .5s ease-out backwards .3s;
+  margin: 18px 0 4px; animation: hyuny-fade .5s ease-out backwards .3s;
 }
 .hyuny-bubble span { color: #A78BFA; }
 /* 왼쪽 여백이 부족한 좁은 화면에서는 캐릭터를 숨긴다 (입력창을 가리지 않게) */
@@ -462,7 +463,7 @@ if not messages:
         # (CSS position:absolute라서 입력창·칩의 폭은 그대로다)
         with st.container(key="ask_col", gap="small"):
             with st.container(key="mascot", width="content"):
-                st.image(GHOST_WAVE, width=120, alt="손을 흔드는 Hyuny")
+                st.image(GHOST_WAVE, width=112, alt="손을 흔드는 Hyuny")
             st.html('<div class="hyuny-bubble">궁금한 점을 물어보세요! <span>✦</span></div>')
             prompt = st.chat_input(
                 f"{profile['name']}에 대해 물어보세요", key="landing_input", submit_mode="disable"

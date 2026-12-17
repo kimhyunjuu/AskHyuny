@@ -141,11 +141,13 @@ STYLE = """<style>
 }
 </style>"""
 
-# 캐릭터 이미지 (배경을 지운 PNG). 대화 프로필: 평소엔 손 흔들기, 근거 작품을 찾으면 기쁜 얼굴
+# 캐릭터 이미지 (배경을 지운 PNG). 첫 화면은 손 흔드는 Hyuny, 고민 중엔 생각하는 Hyuny
 ASSETS = Path(__file__).parent / "assets"
 GHOST_WAVE = str(ASSETS / "hyuny_wave.png")
-GHOST_HAPPY = str(ASSETS / "hyuny_happy.png")
 GHOST_THINK = str(ASSETS / "hyuny_think.png")
+# 대화 프로필 사진: Hyuny는 유령 얼굴, 사용자는 후드티 곰
+AVATAR_HYUNY = str(ASSETS / "avatar_hyuny.png")
+AVATAR_USER = str(ASSETS / "avatar_user.png")
 
 # 포트폴리오 사이트 버튼 잠금 (사이트 정리 중이라 눌러도 이동하지 않게). 열려면 False로
 SITE_LOCKED = True
@@ -279,11 +281,9 @@ def show_more(more: dict[str, Any] | None) -> None:
                 )
 
 
-def ghost_avatar(msg: dict[str, Any]) -> str | None:
-    """대화 프로필 사진: Hyuny 답변은 캐릭터 (근거 작품을 찾았으면 기쁜 얼굴), 사용자는 기본."""
-    if msg["role"] != "assistant":
-        return None
-    return GHOST_HAPPY if msg.get("sources") else GHOST_WAVE
+def avatar(role: str) -> str:
+    """대화 프로필 사진: Hyuny 답변은 유령 얼굴, 사용자 질문은 곰."""
+    return AVATAR_HYUNY if role == "assistant" else AVATAR_USER
 
 
 @st.dialog("1:1 문의하기")
@@ -478,7 +478,7 @@ if not messages:
 else:
     # ---------- 대화 화면: 지난 대화 + 아래쪽 입력창, 그 위에 아직 안 물어본 추천 질문 ----------
     for msg in messages:
-        with st.chat_message(msg["role"], avatar=ghost_avatar(msg)):
+        with st.chat_message(msg["role"], avatar=avatar(msg["role"])):
             if msg["role"] == "assistant":
                 show_thought(msg.get("thought"))
             st.markdown(msg["content"])
@@ -506,12 +506,12 @@ if prompt:
     # 직전 답변의 근거 작품 ("여기서 젤 잘한 건?"처럼 앞 답변을 가리키는 질문에 쓴다)
     context = next((m.get("sources", []) for m in reversed(messages) if m["role"] == "assistant"), [])
     messages.append({"id": uuid.uuid4().hex, "role": "user", "content": prompt})
-    with st.chat_message("user"):
+    with st.chat_message("user", avatar=AVATAR_USER):
         st.markdown(prompt)
 
     result = mock_ai.ask(prompt, portfolio, context)  # AI 응답은 mock_ai.ask()만 호출한다
     msg_id = uuid.uuid4().hex
-    with st.chat_message("assistant", avatar=GHOST_HAPPY if result["sources"] else GHOST_WAVE):
+    with st.chat_message("assistant", avatar=AVATAR_HYUNY):
         thought = think(prompt, result, len(projects))  # 답하기 전 '생각 중' 표시
         show_thought(thought)
         st.write_stream(typing_effect(result["answer"]))
